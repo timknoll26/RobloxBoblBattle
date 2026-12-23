@@ -8,14 +8,14 @@ Stand: 23.12.2026. Diese Datei ist für Tim und für Claude Code.
 
 ## Wo wir stehen
 
-- **Spielbar:** Map mit Höhen, Ego-Sicht, Sprint, Rutschen, Springen, Schubsen, Bogen mit Nachladen, Rundenablauf mit Überraschungen.
+- **Spielbar:** Lobby, Match mit 7 Runden und Punkten, Verlängerung mit wegbrechender Map, Stechen und Siegertreppchen. Dazu Ego-Sicht, Sprint, Rutschen, Schubsen und Bogen mit Nachladen.
 - **Tims Urteil zur alten Fassung:** Der starre Blick von oben fühlt sich nicht dynamisch an. Das Spiel soll eher ein kleiner Ego-Shooter werden, mit Höhen, Hindernissen und Nachladen.
 - **Entschieden:** Alle spielen in der Ego-Sicht, ein Treffer genügt erst einmal, nachladbare Waffen behält man, der Vorrat ist unbegrenzt.
 - **Schritt 1 bis 4 und das Movement sind gebaut** und mit automatischen Spielern getestet.
 - **Offene Fragen** entscheidet Claude so, dass es mehr Spaß macht und etwas Zufall hineinkommt (Tims Auftrag). Die bisherigen Entscheidungen stehen in `ERLEDIGT.md`.
 - **Tims Urteil zur Ego-Sicht:** Spannen und Pfeiltempo sind gut. Die Maus war viel zu schnell, weil die Bremse bis 23.12.2026 nie wirkte. Jetzt steht sie auf 0,33, das fand Tim gut.
 - **Neu festgelegt (Tim, 23.12.2026):** erst ein einfacher Modus ohne Verschmelzen, keine Bots, nur PC.
-- **Nächster Schritt:** Tim liest den Plan in `TODO.md` und beantwortet die fünf Fragen oben. Vorher nichts bauen. Danach kommt Paket 1.
+- **Nächster Schritt:** Tim testet Paket 1. Paket 2 (`TODO.md`) erst nach seinem Okay.
 - **Alter Stand:** Der Code mit der Sicht von oben liegt in Git unter `etappe-1`.
 
 ## So steigst du wieder ein
@@ -75,9 +75,12 @@ ReplicatedStorage/
   Weapons/Bogen       eine Datei je Waffe
 ServerScriptService/
   Main                startet alles
-  RoundService        Rundenablauf: Warten, Start, Kampf, Rundenende
+  RoundService        Match, Runden, Punkte, Stechen
   SpawnService        Farben, Startplätze, Figuren
-  ArenaService        baut die Map, räumt auf, würfelt die Überraschung
+  ArenaService        baut die Map, räumt auf, würfelt die Überraschung, lässt sie wegbrechen
+  LobbyService        Lobby mit Zielscheiben, Hindernislauf und Feldern
+  MatchFinder         sucht einen anderen Server (nur im veröffentlichten Spiel)
+  PodiumService       Siegertreppchen
 StarterPlayerScripts/
   Input               schickt die Blickrichtung an die Simulation
   Camera              Ego-Sicht, für Ausgeschiedene die Sicht von oben

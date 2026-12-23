@@ -25,6 +25,13 @@ function SpawnService.assignColor(player: Player)
 	player.DevEnableMouseLock = false -- Umschalt ist zum Sprinten da
 end
 
+-- Laeuft gerade ein Laden? Zwei gleichzeitig wuerden sich in die Quere kommen.
+local loading: { [Player]: boolean } = {}
+
+function SpawnService.busy(player: Player): boolean
+	return loading[player] == true
+end
+
 -- Verteilt count Figuren moeglichst weit auseinander.
 function SpawnService.points(count: number): { Vector3 }
 	local islands = #Config.Arena.Heights
@@ -97,8 +104,7 @@ function SpawnService.remove(player: Player)
 	end
 end
 
--- Laedt eine neue Figur mit Bogen. Gibt false zurueck, wenn der Spieler inzwischen weg ist.
-function SpawnService.spawn(player: Player, position: Vector3, attackFrom: number): boolean
+local function load(player: Player, position: Vector3, attackFrom: number, wantedLook: Vector3?): boolean
 	SpawnService.remove(player)
 	local ok, problem = pcall(function()
 		player:LoadCharacterWithHumanoidDescriptionAsync(description(player:GetAttribute("Color") or Color3.new(1, 1, 1)))
@@ -121,7 +127,7 @@ function SpawnService.spawn(player: Player, position: Vector3, attackFrom: numbe
 	humanoid.JumpHeight = Config.Movement.JumpHeight
 	humanoid.AutoRotate = false -- die Figur schaut immer dorthin, wo man zielt
 
-	local look = -Vector3.new(position.X, 0, position.Z).Unit -- zur Mitte
+	local look = wantedLook or -Vector3.new(position.X, 0, position.Z).Unit -- sonst zur Mitte
 	for name, value in {
 		MoveFrom = time() + Config.Movement.SpawnFreeze,
 		StandHip = humanoid.HipHeight,
@@ -164,6 +170,21 @@ function SpawnService.spawn(player: Player, position: Vector3, attackFrom: numbe
 	local standing = position + Vector3.yAxis * (humanoid.HipHeight + root.Size.Y / 2 + 0.2)
 	character:PivotTo(CFrame.lookAlong(standing, look))
 	return true
+end
+
+-- Laedt eine neue Figur mit Bogen. Gibt false zurueck, wenn der Spieler inzwischen weg ist.
+function SpawnService.spawn(player: Player, position: Vector3, attackFrom: number, look: Vector3?): boolean
+	while loading[player] do
+		task.wait()
+	end
+	if player.Parent == nil then return false end
+	loading[player] = true
+	local ok, result = pcall(load, player, position, attackFrom, look)
+	loading[player] = nil
+	if not ok then
+		warn("Figur konnte nicht erscheinen:", player.Name, result)
+	end
+	return ok and result == true
 end
 
 return SpawnService

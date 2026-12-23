@@ -4,9 +4,43 @@
 return {
 	Round = {
 		MinPlayers = 2,
+		MatchRounds = 7, -- so viele Runden hat ein Match
+		Countdown = 10, -- so lange wartet die Lobby noch auf weitere Spieler
 		StartTime = 3, -- so lange kann man nach dem Start noch nicht angreifen
-		MaxTime = 120, -- danach unentschieden
-		EndTime = 4, -- Pause zwischen zwei Runden
+		OvertimeAt = 60, -- ab hier bricht die Map von aussen nach innen weg
+		MiddleAt = 95, -- ab hier schrumpft die Mittelinsel
+		GoneAt = 116, -- dann ist auch sie weg
+		MaxTime = 120, -- laenger dauert keine Runde
+		EndTime = 5, -- Pause zwischen zwei Runden
+		CeremonyTime = 12, -- Siegerehrung
+		AfkTime = 60, -- wer so lange nichts tut, kommt in die Lobby
+	},
+
+	Points = {
+		Kill = 2, -- abgeschossen oder runtergeschubst
+		Survive = 3, -- als Letzter uebrig
+	},
+
+	Duel = { -- Stechen bei Gleichstand, nur auf der Mittelinsel
+		MiddleAt = 20,
+		GoneAt = 50,
+		MaxTime = 55,
+		MaxPlayers = 4, -- bei mehr Leuten wird auf der ganzen Map gespielt
+		Attempts = 3, -- danach zaehlt, wer mehr erwischt hat
+	},
+
+	Crumble = {
+		Warning = 4, -- so lange wird ein Teil rot, bevor es wegbricht
+		Color = Color3.fromRGB(255, 60, 40),
+	},
+
+	Lobby = {
+		Position = Vector3.new(0, 0, -600),
+		FinishRadius = 6,
+	},
+
+	Podium = {
+		Position = Vector3.new(0, 30, -260),
 	},
 
 	Arena = {
@@ -103,6 +137,7 @@ return {
 	Hints = {
 		PushTime = 1, -- so lange zeigt der rote Balken, woher ein Schubs kam
 		OutTime = 3.5, -- so lange steht da, warum man raus ist
+		FeedTime = 6, -- so lange bleibt eine Meldung stehen, wer wen erwischt hat
 	},
 
 	LuckyColor = Color3.fromRGB(255, 225, 80), -- Glueckspfeil

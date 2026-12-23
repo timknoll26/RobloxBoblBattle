@@ -1,12 +1,16 @@
 --!strict
--- Rundenablauf: Warten -> Start -> Kampf -> Rundenende -> Start ...
+-- Ablauf: Lobby -> Match mit 7 Runden -> bei Gleichstand Stechen -> Siegerehrung -> Lobby ...
+-- Eine Runde: Start -> Kampf -> Verlaengerung (Map bricht weg) -> Rundenende. Jeder hat ein Leben pro Runde.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Config)
+local Aim = require(ReplicatedStorage.Simulation.Aim)
 local ArenaService = require(script.Parent.ArenaService)
+local LobbyService = require(script.Parent.LobbyService)
+local PodiumService = require(script.Parent.PodiumService)
 local SpawnService = require(script.Parent.SpawnService)
 
 local RoundService = {}
@@ -14,6 +18,9 @@ local RoundService = {}
 local state: Configuration
 local outEvent: RemoteEvent
 local alive: { [Player]: boolean } = {}
+local outAt: { [Player]: number } = {} -- in welchem Schritt jemand raus war
+local step = 0
+local scoring = false -- im Stechen und nach dem Rundenende gibt es keine Punkte
 
 local function setState(phase: string, message: string, endsAt: number?)
 	state:SetAttribute("Phase", phase)
@@ -21,14 +28,32 @@ local function setState(phase: string, message: string, endsAt: number?)
 	state:SetAttribute("EndsAt", endsAt or 0)
 end
 
-local function readyPlayers(): { Player }
-	local ready = {}
+-- Punkte stehen in "leaderstats", damit Roblox sie in der Spielerliste zeigt (Tab).
+local function stat(player: Player, name: string): IntValue
+	local stats = player:FindFirstChild("leaderstats")
+	if stats == nil then
+		local new = Instance.new("Folder")
+		new.Name = "leaderstats"
+		for _, statName in { "Punkte", "Erwischt" } do
+			local value = Instance.new("IntValue")
+			value.Name = statName
+			value.Parent = new
+		end
+		new.Parent = player
+		stats = new
+	end
+	return (stats :: Instance):FindFirstChild(name) :: IntValue
+end
+
+-- Alle, die geladen haben und nicht in der Lobby pausieren.
+local function participants(): { Player }
+	local list = {}
 	for _, player in Players:GetPlayers() do
-		if player.Presence == Enum.PlayerPresence.Connected and player:GetAttribute("Color") then
-			table.insert(ready, player)
+		if player.Presence == Enum.PlayerPresence.Connected and player:GetAttribute("Color") and not player:GetAttribute("Resting") then
+			table.insert(list, player)
 		end
 	end
-	return ready
+	return list
 end
 
 local function survivors(): { Player }
@@ -39,10 +64,20 @@ local function survivors(): { Player }
 	return list
 end
 
+local function toLobby(player: Player, resting: boolean)
+	alive[player] = nil
+	player:SetAttribute("Resting", resting)
+	SpawnService.remove(player)
+	player:SetAttribute("InLobby", true) -- die Figur dort laedt LobbyService
+end
+
 -- Nach jedem Schritt: Wer getroffen wurde oder abgestuerzt ist, ist raus.
 -- Alle Ausfaelle eines Schritts zaehlen gleichzeitig.
 local function checkOut()
+	step += 1
+	if state:GetAttribute("Phase") == "Siegerehrung" then return end
 	for _, player in Players:GetPlayers() do
+		if player:GetAttribute("InLobby") then continue end
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -55,40 +90,106 @@ local function checkOut()
 			reason = "Aufgegeben"
 		end
 		if reason ~= "" then
-			alive[player] = nil
+			if alive[player] then
+				alive[player] = nil
+				outAt[player] = step
+			end
 			if root then
 				local by = root:GetAttribute("OutBy") or 0
 				if reason == "Sturz" and time() < (root:GetAttribute("KnockUntil") or 0) + Config.Push.BlameTime then
 					by = root:GetAttribute("KnockBy") or 0
 				end
-				outEvent:FireAllClients(root.Position, player:GetAttribute("Color"), reason, player.UserId, by, root:GetAttribute("OutFrom"))
+				local killer = Players:GetPlayerByUserId(by)
+				local points = 0
+				if scoring and killer and killer ~= player then
+					points = Config.Points.Kill
+					stat(killer, "Punkte").Value += points
+					stat(killer, "Erwischt").Value += 1
+				end
+				outEvent:FireAllClients(root.Position, player:GetAttribute("Color"), reason, player.UserId, by, root:GetAttribute("OutFrom"), points)
 			end
 			SpawnService.remove(player)
 		end
 	end
+	state:SetAttribute("Left", #survivors())
 end
 
-local function practice()
-	ArenaService.reset(false)
-	setState("Warten", "Warte auf Mitspieler – übe schon mal!")
-	while #readyPlayers() < Config.Round.MinPlayers do
-		for _, player in readyPlayers() do
-			if player.Character == nil then
-				SpawnService.spawn(player, SpawnService.points(1)[1], time())
+-- Wer lange nichts tut, kommt in die Lobby und stoert die anderen nicht.
+local function watchAfk()
+	local last: { [Player]: { Sign: string, Since: number } } = {}
+	while true do
+		for _, player in Players:GetPlayers() do
+			local character = player.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			local context = player:FindFirstChild("GameplayContext")
+			if root == nil or humanoid == nil or context == nil or player:GetAttribute("Resting") then
+				last[player] = nil
+				continue
+			end
+			local sign = tostring(Aim.look(root, context)) .. tostring(humanoid.MoveDirection) .. tostring(root:GetAttribute("Ammo"))
+			local entry = last[player]
+			if entry == nil or entry.Sign ~= sign then
+				last[player] = { Sign = sign, Since = time() }
+			elseif time() - entry.Since > Config.Round.AfkTime then
+				last[player] = nil
+				if player:GetAttribute("InLobby") then
+					player:SetAttribute("Resting", true)
+				else
+					outAt[player] = step
+					toLobby(player, true)
+				end
 			end
 		end
-		task.wait(0.25)
+		for player in last do
+			if player.Parent == nil then
+				last[player] = nil
+			end
+		end
+		task.wait(1)
 	end
 end
 
-local function playRound(number: number)
-	alive = {}
-	local players = readyPlayers()
+-- Alle sind in der Lobby. Sobald genug da sind, laeuft ein Countdown.
+local function waitForPlayers()
 	for _, player in Players:GetPlayers() do
-		SpawnService.remove(player)
+		if not player:GetAttribute("InLobby") then
+			toLobby(player, player:GetAttribute("Resting") == true)
+		end
 	end
-	local surprise = ArenaService.reset(true)
-	local title = "Runde " .. number .. (if surprise then " · " .. surprise else "")
+	local startAt: number? = nil
+	while true do
+		if #participants() < Config.Round.MinPlayers then
+			startAt = nil
+			setState("Warten", "")
+		elseif startAt == nil then
+			startAt = time() + Config.Round.Countdown
+			setState("Countdown", "", startAt)
+		elseif time() >= startAt then
+			return
+		end
+		task.wait(0.1)
+	end
+end
+
+-- Spielt eine Runde. Gibt den Sieger zurueck, wenn es genau einen gibt.
+local function playRound(players: { Player }, title: string, duel: boolean): Player?
+	alive = {}
+	outAt = {}
+	setState("Start", title)
+	for _, player in players do
+		player:SetAttribute("InLobby", false)
+	end
+	for _, player in Players:GetPlayers() do
+		if not player:GetAttribute("InLobby") then
+			SpawnService.remove(player)
+		end
+	end
+	local onMiddle = duel and #players <= Config.Duel.MaxPlayers
+	local surprise = ArenaService.reset(not duel, onMiddle)
+	if surprise then
+		title ..= " · " .. surprise
+	end
 	setState("Start", title)
 
 	local points = SpawnService.points(#players)
@@ -97,7 +198,8 @@ local function playRound(number: number)
 	for index, player in players do
 		task.spawn(function()
 			-- Angreifen geht erst, wenn alle da sind.
-			if SpawnService.spawn(player, points[index], math.huge) then
+			local place = if onMiddle then ArenaService.duelPoint(index) else points[index]
+			if SpawnService.spawn(player, place, math.huge) then
 				spawned[player] = true
 			end
 			waiting -= 1
@@ -116,30 +218,163 @@ local function playRound(number: number)
 			alive[player] = true
 		end
 	end
-	if #survivors() < 2 then return end -- jemand ist beim Laden gegangen
+	if #survivors() < 2 then return nil end -- jemand ist beim Laden gegangen
 
 	setState("Start", title, attackFrom)
 	while time() < attackFrom do
 		task.wait()
 	end
 
-	local endsAt = attackFrom + Config.Round.MaxTime
-	setState("Kampf", "", endsAt)
+	scoring = not duel
+	local maxTime = if onMiddle then Config.Duel.MaxTime else Config.Round.MaxTime
+	local overtimeAt = if onMiddle then Config.Duel.MiddleAt - Config.Crumble.Warning else Config.Round.OvertimeAt
+	local endsAt = attackFrom + maxTime
+	setState("Kampf", title, endsAt)
 	while #survivors() > 1 and time() < endsAt do
+		local elapsed = time() - attackFrom
+		if elapsed >= overtimeAt and state:GetAttribute("Phase") == "Kampf" then
+			setState("Verlaengerung", title, endsAt)
+		end
+		ArenaService.crumble(elapsed)
 		task.wait()
 	end
+	scoring = false
 
 	local left = survivors()
 	local winner = if #left == 1 then left[1] else nil
-	state:SetAttribute("Winner", if winner then winner.Name else "")
-	state:SetAttribute("RoundsPlayed", number)
-	setState("Rundenende", if winner then winner.DisplayName .. " gewinnt!" else "Unentschieden!")
+	local text = "Niemand überlebt – keine Bonuspunkte!"
+	if winner then
+		if duel then
+			text = winner.DisplayName .. " gewinnt das Stechen!"
+		else
+			stat(winner, "Punkte").Value += Config.Points.Survive
+			text = winner.DisplayName .. " überlebt! +" .. Config.Points.Survive
+		end
+	elseif duel then
+		text = "Unentschieden!"
+	end
+	setState("Rundenende", text)
 	task.wait(Config.Round.EndTime)
+	return winner
+end
+
+local function present(list: { Player }): { Player }
+	local here = {}
+	for _, player in list do
+		if player.Parent and not player:GetAttribute("Resting") then
+			table.insert(here, player)
+		end
+	end
+	return here
+end
+
+local function names(list: { Player }): string
+	local parts = {}
+	for _, player in list do
+		table.insert(parts, player.DisplayName)
+	end
+	return table.concat(parts, " gegen ")
+end
+
+-- Gleichstand ausspielen. Wer laenger ueberlebt, ist besser. Gibt die Reihenfolge zurueck.
+local function settle(tied: { Player }, attempt: number): { Player }
+	local group = present(tied)
+	if #group < 2 or attempt > Config.Duel.Attempts then
+		table.sort(group, function(a, b)
+			return stat(a, "Erwischt").Value > stat(b, "Erwischt").Value
+		end)
+		return group
+	end
+	playRound(group, "Stechen: " .. names(group), true)
+	local ranks: { [Player]: number } = {}
+	for _, player in group do
+		ranks[player] = outAt[player] or math.huge
+	end
+	table.sort(group, function(a, b)
+		return ranks[a] > ranks[b]
+	end)
+	local result = {}
+	local index = 1
+	while index <= #group do
+		local same = { group[index] }
+		while index < #group and ranks[group[index + 1]] == ranks[same[1]] do
+			index += 1
+			table.insert(same, group[index])
+		end
+		index += 1
+		for _, player in if #same > 1 then settle(same, attempt + 1) else same do
+			table.insert(result, player)
+		end
+	end
+	return result
+end
+
+-- Endstand. Gleichstand auf dem Podest wird ausgespielt, der Kampf um Platz 1 kommt zuletzt.
+local function finalOrder(): { Player }
+	local players = participants()
+	table.sort(players, function(a, b)
+		return stat(a, "Punkte").Value > stat(b, "Punkte").Value
+	end)
+	local ties: { { Player } } = {}
+	for _, player in players do
+		local last = ties[#ties]
+		if last and stat(last[1], "Punkte").Value == stat(player, "Punkte").Value then
+			table.insert(last, player)
+		else
+			table.insert(ties, { player })
+		end
+	end
+	local place = #players
+	for index = #ties, 1, -1 do
+		place -= #ties[index]
+		if #ties[index] > 1 and place < 3 then
+			ties[index] = settle(ties[index], 1)
+		end
+	end
+	local order = {}
+	for _, group in ties do
+		for _, player in present(group) do
+			table.insert(order, player)
+		end
+	end
+	return order
+end
+
+local function ceremony(order: { Player })
+	for index, player in order do
+		player:SetAttribute("Place", index)
+	end
+	setState("Siegerehrung", order[1].DisplayName .. " gewinnt das Match!", time() + Config.Round.CeremonyTime)
+	PodiumService.show(order)
+	task.wait(Config.Round.CeremonyTime)
+	for _, player in Players:GetPlayers() do
+		player:SetAttribute("Place", nil)
+	end
+end
+
+local function playMatch()
+	for _, player in Players:GetPlayers() do
+		stat(player, "Punkte").Value = 0
+		stat(player, "Erwischt").Value = 0
+	end
+	local rounds = Config.Round.MatchRounds
+	state:SetAttribute("Rounds", rounds)
+	for number = 1, rounds do
+		local players = participants()
+		if #players < Config.Round.MinPlayers then return end
+		state:SetAttribute("Round", number)
+		playRound(players, "Runde " .. number .. "/" .. rounds, false)
+	end
+	local order = finalOrder()
+	if #order >= Config.Round.MinPlayers then
+		ceremony(order)
+	end
 end
 
 local function onPlayer(player: Player)
 	SpawnService.assignColor(player)
-	SpawnService.remove(player)
+	stat(player, "Punkte")
+	toLobby(player, false)
 end
 
 function RoundService.start()
@@ -151,7 +386,20 @@ function RoundService.start()
 	setState("Warten", "")
 	state.Parent = ReplicatedStorage
 
+	-- Wer raus ist, darf in die Lobby. Dort pausiert man, bis man wieder mitspielen will.
+	local lobbyEvent = Instance.new("RemoteEvent")
+	lobbyEvent.Name = "GoToLobby"
+	lobbyEvent.Parent = ReplicatedStorage
+	lobbyEvent.OnServerEvent:Connect(function(player: Player)
+		local phase = state:GetAttribute("Phase")
+		if player:GetAttribute("InLobby") or alive[player] or SpawnService.busy(player) then return end
+		if phase == "Start" or phase == "Siegerehrung" then return end
+		toLobby(player, true)
+	end)
+
 	ArenaService.build()
+	PodiumService.build()
+	LobbyService.start()
 	Players.PlayerAdded:Connect(onPlayer)
 	for _, player in Players:GetPlayers() do
 		onPlayer(player)
@@ -160,14 +408,11 @@ function RoundService.start()
 		alive[player] = nil
 	end)
 	RunService.PostSimulation:Connect(checkOut)
+	task.spawn(watchAfk)
 
-	local number = 0
 	while true do
-		if #readyPlayers() < Config.Round.MinPlayers then
-			practice()
-		end
-		number += 1
-		playRound(number)
+		waitForPlayers()
+		playMatch()
 		task.wait()
 	end
 end

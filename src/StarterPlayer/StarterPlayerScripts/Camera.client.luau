@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
 local player = Players.LocalPlayer
+local state = ReplicatedStorage:WaitForChild("RoundState")
 local RADIUS = Config.Arena.OverviewRadius
 
 local function overviewCFrame(viewport: Vector2): CFrame
@@ -81,11 +82,35 @@ local function startOverview(camera: Camera)
 	UserInputService.MouseIconEnabled = true
 end
 
+-- Siegerehrung: Alle schauen auf das Treppchen, auch die Sieger selbst.
+local function showPodium(camera: Camera, character: Model?)
+	shownRoot = nil
+	overviewSince = nil
+	player.CameraMode = Enum.CameraMode.Classic
+	UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+	UserInputService.MouseIconEnabled = true
+	camera.CameraType = Enum.CameraType.Scriptable
+	camera.FieldOfView = 50
+	local podium = Config.Podium.Position
+	camera.CFrame = CFrame.lookAt(podium + Vector3.new(0, 9, -26), podium + Vector3.new(0, 5.5, 0))
+	if character then
+		for _, part in character:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.LocalTransparencyModifier = 0 -- in der Ego-Sicht war man unsichtbar
+			end
+		end
+	end
+end
+
 RunService:BindToRenderStep("ArenaCamera", Enum.RenderPriority.Camera.Value + 1, function(deltaTime: number)
 	local camera = workspace.CurrentCamera
 	if camera.ViewportSize.Y < 1 then return end
 
 	local character = player.Character
+	if state:GetAttribute("Phase") == "Siegerehrung" and not player:GetAttribute("InLobby") then
+		showPodium(camera, character)
+		return
+	end
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if root and humanoid and root:GetAttribute("SpawnLook") then

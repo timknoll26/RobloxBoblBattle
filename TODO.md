@@ -1,6 +1,6 @@
 # ToDo: Vom Prototyp zum Spiel
 
-Stand: 23.12.2026. **Dieser Plan ist ein Entwurf. Tim schaut erst drüber, vorher wird nichts davon gebaut.**
+Stand: 23.12.2026. **Paket 1 ist gebaut und wartet auf Tims Test.** Mit Paket 2 geht es erst nach seinem Okay los.
 
 Fertige Schritte und Testergebnisse stehen in `ERLEDIGT.md`. Wo diese Datei dem `SPIELPLAN.md` widerspricht, gilt diese Datei.
 
@@ -9,31 +9,37 @@ Fertige Schritte und Testergebnisse stehen in `ERLEDIGT.md`. Wo diese Datei dem 
 - **Einfacher Modus zuerst:** Gegenstände verschmelzen vorerst nicht.
 - **Keine Bots.** Man spielt gegen echte Leute.
 - **Erst nur PC.** Handy und Controller kommen, wenn alles passt.
+- **Kein Deathmatch:** Jeder hat pro Runde nur ein Leben. Wer raus ist, wartet auf die nächste Runde oder geht in die Lobby und sucht ein anderes Match.
+- **Eine Runde dauert höchstens 2 Minuten.** In der Verlängerung bricht die Map weg.
+- **Ein Match hat etwa 7 Runden.** Punkte gibt es fürs Überleben und fürs Erwischen. Gleichstand auf dem Treppchen wird im Stechen entschieden.
 - **Der Plan:** gut aussehen, wirklich spielbar sein, Lust auf mehr machen.
 
 ## Diese Fragen entscheidet Tim
 
 Claudes Vorschlag steht jeweils dahinter. Ohne andere Antwort wird er gebaut.
 
-1. **Was passiert nach einem Treffer?** Bisher ist man für die ganze Runde raus und schaut bis zu 2 Minuten zu. *Vorschlag: „Punktejagd". Nach 3 Sekunden ist man wieder da, und wer nach 4 Minuten die meisten Punkte hat, gewinnt.* So wartet niemand, und wer dazukommt, spielt sofort mit. Geister und bröckelnde Inseln braucht man dann nicht. „Der Letzte gewinnt" könnte später ein zweiter Modus werden.
-2. **Welche Gegenstände gibt es?** *Vorschlag: Zuerst nur der Bogen, bis er sich richtig gut anfühlt. Danach Bombe und Enterhaken zum Aufsammeln, als Extra neben dem Bogen.*
-3. **Welcher Stil?** *Vorschlag: bunte, runde Comic-Inseln am Himmel mit klaren Farben. Das passt zur jetzigen Map, und Gegner bleiben gut sichtbar.*
-4. **Wie heißt das Spiel?** „Kombo-Inseln" passt ohne Kombinationen nicht mehr. *Vorschlag: vor dem Veröffentlichen drei Namen aussuchen und Freunde fragen.*
-5. **Soll man etwas für Robux kaufen können?** *Vorschlag: zuerst nicht. Später höchstens Aussehen, nie Vorteile und keine Zufallskisten.*
+1. **Welche Gegenstände gibt es?** *Vorschlag: Zuerst nur der Bogen, bis er sich richtig gut anfühlt. Danach Bombe und Enterhaken zum Aufsammeln, als Extra neben dem Bogen.*
+2. **Welcher Stil?** *Vorschlag: bunte, runde Comic-Inseln am Himmel mit klaren Farben. Das passt zur jetzigen Map, und Gegner bleiben gut sichtbar.*
+3. **Wie heißt das Spiel?** „Kombo-Inseln" passt ohne Kombinationen nicht mehr. *Vorschlag: vor dem Veröffentlichen drei Namen aussuchen und Freunde fragen.*
+4. **Soll man etwas für Robux kaufen können?** *Vorschlag: zuerst nicht. Später höchstens Aussehen, nie Vorteile und keine Zufallskisten.*
 
-## Paket 1: Ein einfacher Modus, der wirklich funktioniert
+## Paket 1: Ein einfacher Modus, der wirklich funktioniert (gebaut)
 
-- [ ] Punktejagd bauen (falls Tim Ja sagt): Treffer gibt 1 Punkt. Wer jemanden hinunterschubst, bekommt auch 1 Punkt. Allein herunterfallen kostet 1 Punkt.
-- [ ] Beim Wiederkommen an einem Platz ohne Gegner in der Nähe erscheinen, mit 2 Sekunden Schutz. Der Schutz endet, sobald man schießt.
-- [ ] Punktestand und Restzeit oben im Bild, ganze Tabelle auf Tab.
-- [ ] Meldungen, wer wen erwischt hat, und wie („Pfeil", „Schubs", „Absturz").
-- [ ] Ende des Spiels: die besten drei auf einem Podest, die eigenen Werte, nach 10 Sekunden die nächste Runde.
-- [ ] **Allein auf dem Server:** Zielscheiben und ein Hindernislauf auf Zeit. Das ersetzt die Bots und überbrückt das Warten. Sobald jemand dazukommt, geht das Spiel los.
-- [ ] Wer 60 Sekunden nichts tut, setzt aus und zählt nicht mehr als Mitspieler.
-- [ ] Erst mitspielen, wenn das Spiel beim Spieler fertig geladen ist.
-- [ ] Verlassen und Dazukommen mitten im Spiel macht nichts kaputt.
+- [x] Match mit 7 Runden, ein Leben pro Runde.
+- [x] **Punkte:** Erwischen (Pfeil oder Schubs) gibt 2, als Letzter überleben gibt 3. Wer Gegner jagt, ist also im Vorteil. Scheiden die Letzten gleichzeitig aus, gibt es keinen Bonus.
+- [x] **Verlängerung nach 60 Sekunden:** Teile werden rot und brechen 4 Sekunden später weg, von außen nach innen. Ab 95 Sekunden schrumpft die Mitte, nach 116 Sekunden ist alles weg.
+- [x] **Stechen** bei Gleichstand auf Platz 1 bis 3, auf der Mittelinsel. Bei mehr als vier Leuten auf der ganzen Map. Nach drei Versuchen ohne Entscheidung zählt, wer mehr erwischt hat.
+- [x] Meldungen, wer wen erwischt hat. Punkte in der Roblox-Spielerliste (Tab).
+- [x] Siegertreppchen mit Endstand.
+- [x] **Lobby** mit Zielscheiben und Hindernislauf auf Zeit. Hier wartet man auf Mitspieler oder macht Pause.
+- [x] „Anderes Match suchen" bringt einen auf den vollsten Server mit freiem Platz.
+- [x] Wer 60 Sekunden nichts tut, kommt in die Lobby.
+- [x] Mitspielen erst, wenn das Spiel fertig geladen ist. Wer mitten im Match kommt, ist ab der nächsten Runde mit 0 Punkten dabei.
+- [ ] „Anderes Match suchen" testen. Das geht erst im veröffentlichten Spiel mit zwei Servern.
 - [ ] Mit fünf bis acht Spielern testen (bisher höchstens vier).
 - [ ] Pfeile von Gegnern sieht man bei 100 ms Verzögerung erst etwa 14 Studs vor dem Schützen. Neu bewerten, wenn Tim gegen echte Leute gespielt hat.
+
+**Testergebnis (drei automatische Spieler, verkürzte Zeiten, ohne Verzögerung):** Zwei ganze Matches und ein Stechen liefen ohne Fehlermeldung. Punkte, Verlängerung, Treppchen und Lobby-Knopf stimmten. Stürzen im Stechen beide gleichzeitig ab, wird es wiederholt. Treffer hat das Testskript gesetzt, nicht der Bogen. Nicht getestet: volle Zeiten, 100 ms Verzögerung, die Lobby-Pause nach 60 Sekunden ohne Eingabe und der Hindernislauf zu Fuß.
 
 **Fertig, wenn:** Tim mit zwei oder drei Freunden 20 Minuten ohne Störung spielt und jemand „noch eine Runde" sagt. **Erst dann lohnen sich Skins und Ranglisten.**
 
@@ -107,13 +113,15 @@ Regel: **Alles Freigespielte ändert nur das Aussehen.** Neue Spieler haben dies
 - [ ] Bombe und Enterhaken, danach Eis, Schrumpfstrahl und Schwarzes Loch
 - [ ] Verschmelzen (die 15 Kombinationen stehen im `SPIELPLAN.md`)
 - [ ] Handy und Controller
-- [ ] Weitere Modi: „Der Letzte gewinnt" mit Geistern, Teams, 1 gegen 1
+- [ ] Weitere Modi: Teams, 1 gegen 1. Geister für Ausgeschiedene
 - [ ] Zweite Map, private Server, Armbrust
 - [ ] Doppelsprung, an Kanten hochziehen, Ausweichschritt
 
 ## Das kann Tim jetzt schon testen
 
 - [x] Maustempo: 0,33, aus Tims Bereich zwischen 0,27 und 0,40.
+- [ ] Sind 7 Runden, 2 Punkte fürs Erwischen und 3 fürs Überleben passend?
+- [ ] Kommt die Verlängerung nach 60 Sekunden zur richtigen Zeit?
 - [ ] Mit echter Maus zielen. In den Tests drehte ein Skript den Blick.
 - [ ] Fühlen sich Sprint, Rutschen mit der tiefen Kamera und die orangen Sprünge gut an?
 - [ ] Ist die Map jetzt groß genug, oder für zwei Spieler sogar zu groß?

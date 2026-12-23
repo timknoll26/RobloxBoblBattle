@@ -6,6 +6,7 @@ local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
@@ -163,6 +164,33 @@ RunService.RenderStepped:Connect(function()
 		end
 	end
 end)
+
+-- Verlaengerung: Bricht ein Teil weg, faellt eine Kopie davon nach unten.
+local FALL_TIME = 1.6
+local function watchBreaking(part: Instance)
+	if not part:IsA("BasePart") then return end
+	part:GetAttributeChangedSignal("BrokenAt"):Connect(function()
+		local copy = part:Clone()
+		copy:ClearAllChildren()
+		copy.Name = "Truemmer"
+		copy.Transparency = 0
+		copy.CanCollide = false
+		copy.CanQuery = false
+		copy.CanTouch = false
+		copy.Parent = workspace
+		local spin = CFrame.Angles(math.rad(math.random(-35, 35)), 0, math.rad(math.random(-35, 35)))
+		local goal = { CFrame = (part.CFrame - Vector3.yAxis * 120) * spin }
+		TweenService:Create(copy, TweenInfo.new(FALL_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.In), goal):Play()
+		TweenService:Create(copy, TweenInfo.new(0.5, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, FALL_TIME - 0.5), { Transparency = 1 }):Play()
+		Debris:AddItem(copy, FALL_TIME)
+	end)
+end
+
+local arena = workspace:WaitForChild("Arena")
+arena.DescendantAdded:Connect(watchBreaking)
+for _, part in arena:GetDescendants() do
+	watchBreaking(part)
+end
 
 local outEvent = ReplicatedStorage:WaitForChild("PlayerOut") :: RemoteEvent
 outEvent.OnClientEvent:Connect(function(position: Vector3, color: Color3?, _reason: string)

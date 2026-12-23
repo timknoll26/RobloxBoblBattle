@@ -123,7 +123,8 @@ local function simulateOne(part: BasePart, deltaTime: number)
 		local bestRoot: BasePart? = nil
 		local bestDistance = math.huge
 		for _, player in Players:GetPlayers() do
-			if player.UserId == ownerId then continue end
+			-- In der Lobby kann niemand getroffen werden.
+			if player.UserId == ownerId or player:GetAttribute("InLobby") then continue end
 			local character = player.Character
 			local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -139,6 +140,9 @@ local function simulateOne(part: BasePart, deltaTime: number)
 			bestRoot:SetAttribute("Out", "Pfeil")
 			part:SetAttribute("Removed", true)
 			return
+		end
+		if ground and ground.Instance:GetAttribute("Target") then
+			ground.Instance:SetAttribute("HitAt", now) -- Zielscheibe in der Lobby
 		end
 	end
 

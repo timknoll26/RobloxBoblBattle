@@ -1,5 +1,5 @@
 --!strict
--- Fadenkreuz, kurze Texte (Runde, Sieger, Pfeile) und Hinweise, woher ein Schubs oder Treffer kam.
+-- Fadenkreuz, kurze Texte (Runde, Sieger, Pfeile), Meldungen, Endstand und Hinweise, woher ein Schubs oder Treffer kam.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -98,6 +98,75 @@ reloadFill.BorderSizePixel = 0
 reloadFill.Parent = reloadBar
 reloadBar.Parent = gui
 
+-- Meldungen, wer wen erwischt hat: rechts, unter der Spielerliste
+local feed = Instance.new("Frame")
+feed.Name = "Feed"
+feed.AnchorPoint = Vector2.new(1, 0)
+feed.Position = UDim2.new(1, -16, 0.45, 0)
+feed.Size = UDim2.fromOffset(420, 200)
+feed.BackgroundTransparency = 1
+local feedLayout = Instance.new("UIListLayout")
+feedLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+feedLayout.Padding = UDim.new(0, 4)
+feedLayout.SortOrder = Enum.SortOrder.LayoutOrder
+feedLayout.Parent = feed
+feed.Parent = gui
+
+-- Endstand bei der Siegerehrung
+local standings = Instance.new("TextLabel")
+standings.Name = "Standings"
+standings.AnchorPoint = Vector2.new(0, 0.5)
+standings.Position = UDim2.new(0, 24, 0.5, 0)
+standings.Size = UDim2.fromOffset(380, 330)
+standings.BackgroundColor3 = Color3.new(0, 0, 0)
+standings.BackgroundTransparency = 0.45
+standings.Font = Enum.Font.FredokaOne
+standings.TextSize = 26
+standings.LineHeight = 1.3
+standings.TextColor3 = Color3.new(1, 1, 1)
+standings.RichText = true
+standings.Visible = false
+local standingsCorner = Instance.new("UICorner")
+standingsCorner.CornerRadius = UDim.new(0, 14)
+standingsCorner.Parent = standings
+standings.Parent = gui
+
+-- Wer raus ist, kann in die Lobby.
+local lobbyButton = Instance.new("TextButton")
+lobbyButton.Name = "LobbyButton"
+lobbyButton.AnchorPoint = Vector2.new(0.5, 1)
+lobbyButton.Position = UDim2.new(0.5, 0, 1, -40)
+lobbyButton.Size = UDim2.fromOffset(230, 50)
+lobbyButton.BackgroundColor3 = Color3.fromRGB(60, 120, 230)
+lobbyButton.Font = Enum.Font.FredokaOne
+lobbyButton.TextSize = 24
+lobbyButton.TextColor3 = Color3.new(1, 1, 1)
+lobbyButton.Text = "Zur Lobby (L)"
+lobbyButton.Visible = false
+local buttonCorner = Instance.new("UICorner")
+buttonCorner.CornerRadius = UDim.new(0, 14)
+buttonCorner.Parent = lobbyButton
+lobbyButton.Parent = gui
+
+local lobbyEvent = ReplicatedStorage:WaitForChild("GoToLobby") :: RemoteEvent
+local function goToLobby()
+	if lobbyButton.Visible then
+		lobbyEvent:FireServer()
+	end
+end
+lobbyButton.Activated:Connect(goToLobby)
+local menuContext = Instance.new("InputContext")
+menuContext.Name = "MenuContext"
+local lobbyAction = Instance.new("InputAction")
+lobbyAction.Name = "LobbyAction"
+lobbyAction.Type = Enum.InputActionType.Bool
+local lobbyKey = Instance.new("InputBinding")
+lobbyKey.KeyCode = Enum.KeyCode.L
+lobbyKey.Parent = lobbyAction
+lobbyAction.Parent = menuContext
+lobbyAction.Pressed:Connect(goToLobby)
+menuContext.Parent = gui
+
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local lastLook = Vector3.zAxis
@@ -141,10 +210,62 @@ local function updateCrosshair(root: BasePart?)
 	end
 end
 
+local function show(text: string)
+	info.Text = text
+	infoUntil = time() + Config.Hints.OutTime
+end
+
+local function colored(who: Player): string
+	local color = who:GetAttribute("Color") or Color3.new(1, 1, 1)
+	local name = who.DisplayName:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
+	return '<font color="#' .. color:ToHex() .. '">' .. name .. "</font>"
+end
+
+local feedCount = 0
+local function addFeed(text: string)
+	feedCount += 1
+	local line = Instance.new("TextLabel")
+	line.LayoutOrder = feedCount
+	line.Size = UDim2.new(1, 0, 0, 26)
+	line.BackgroundTransparency = 1
+	line.Font = Enum.Font.FredokaOne
+	line.TextSize = 20
+	line.TextXAlignment = Enum.TextXAlignment.Right
+	line.TextColor3 = Color3.new(1, 1, 1)
+	line.RichText = true
+	line.Text = text
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 2
+	stroke.Parent = line
+	line.Parent = feed
+	task.delay(Config.Hints.FeedTime, line.Destroy, line)
+end
+
+local function feedText(reason: string, victim: Player, by: Player?): string
+	if reason == "Pfeil" then
+		return (if by then colored(by) else "Jemand") .. " trifft " .. colored(victim)
+	elseif by and by ~= victim then
+		return colored(by) .. " schubst " .. colored(victim) .. " runter"
+	elseif reason == "Sturz" then
+		return colored(victim) .. " ist abgestürzt"
+	end
+	return colored(victim) .. " ist raus"
+end
+
+local noticeEvent = ReplicatedStorage:WaitForChild("Notice") :: RemoteEvent
+noticeEvent.OnClientEvent:Connect(show)
+
 local outEvent = ReplicatedStorage:WaitForChild("PlayerOut") :: RemoteEvent
-outEvent.OnClientEvent:Connect(function(_position, _color, reason: string, victimId: number, byId: number, from: Vector3?)
-	if victimId ~= player.UserId then return end
+outEvent.OnClientEvent:Connect(function(_position, _color, reason: string, victimId: number, byId: number, from: Vector3?, points: number)
+	local victim = Players:GetPlayerByUserId(victimId)
 	local by = Players:GetPlayerByUserId(byId)
+	if victim then
+		addFeed(feedText(reason, victim, by))
+		if by == player and victim ~= player then
+			show(victim.DisplayName .. " erwischt!" .. (if points > 0 then " +" .. points else ""))
+		end
+	end
+	if victimId ~= player.UserId then return end
 	if reason == "Pfeil" then
 		info.Text = "Getroffen" .. (if by then " von " .. by.DisplayName else "") .. "!"
 		if from and from:Dot(lastLook) < -0.3 then
@@ -159,6 +280,57 @@ outEvent.OnClientEvent:Connect(function(_position, _color, reason: string, victi
 	end
 	infoUntil = time() + Config.Hints.OutTime
 end)
+
+-- Der Text ganz oben: Was passiert gerade?
+local function headline(phase: string, out: boolean): string
+	local title = state:GetAttribute("Message") or ""
+	local left = math.max(0, math.ceil((state:GetAttribute("EndsAt") or 0) - time()))
+	local runFrom = player:GetAttribute("RunFrom") or 0
+	if player:GetAttribute("InLobby") then
+		if runFrom > 0 and time() - runFrom > 0.2 then
+			local best = player:GetAttribute("RunBest")
+			return string.format("%.1f s", time() - runFrom) .. (if best then string.format(" · Bestzeit %.1f s", best) else "")
+		elseif player:GetAttribute("Resting") then
+			return "Pause – das grüne Feld links bringt dich zurück ins Spiel"
+		elseif phase == "Warten" then
+			return "Warte auf Mitspieler – übe solange!"
+		elseif phase == "Countdown" then
+			return "Match startet in " .. left
+		end
+		return "Ein Match läuft – gleich bist du dabei"
+	elseif phase == "Kampf" or phase == "Verlaengerung" then
+		local clock = string.format("%d:%02d", left // 60, left % 60)
+		if phase == "Verlaengerung" and not out then
+			return "Verlängerung! Alles bricht weg, ab in die Mitte! · " .. clock
+		end
+		return title .. " · " .. clock .. " · Noch " .. (state:GetAttribute("Left") or 0) .. " übrig"
+	end
+	return title
+end
+
+local PLACE_COLORS = { "#FFCD3C", "#C8D0DC", "#D78C50" }
+local function updateStandings(phase: string)
+	standings.Visible = phase == "Siegerehrung" and not player:GetAttribute("InLobby")
+	if not standings.Visible then return end
+	local ranked = {}
+	for _, other in Players:GetPlayers() do
+		if other:GetAttribute("Place") then
+			table.insert(ranked, other)
+		end
+	end
+	table.sort(ranked, function(a, b)
+		return a:GetAttribute("Place") < b:GetAttribute("Place")
+	end)
+	local lines = { "Endstand" }
+	for _, other in ranked do
+		local place = other:GetAttribute("Place")
+		local stats = other:FindFirstChild("leaderstats")
+		local points = stats and stats:FindFirstChild("Punkte") :: IntValue?
+		local number = '<font color="' .. (PLACE_COLORS[place] or "#FFFFFF") .. '">' .. place .. ".</font> "
+		table.insert(lines, number .. colored(other) .. " – " .. (if points then points.Value else 0) .. " Punkte")
+	end
+	standings.Text = table.concat(lines, "\n")
+end
 
 RunService.RenderStepped:Connect(function()
 	local character = player.Character
@@ -175,22 +347,21 @@ RunService.RenderStepped:Connect(function()
 	updatePushHint(root)
 	info.Visible = time() < infoUntil
 	local phase = state:GetAttribute("Phase")
-	local text = state:GetAttribute("Message") or ""
-
-	if phase == "Kampf" then
-		local left = math.ceil((state:GetAttribute("EndsAt") or 0) - time())
-		if left <= 10 then
-			text = "Noch " .. math.max(left, 0)
-		elseif root == nil then
-			text = "Raus! Gleich geht es weiter."
-		end
+	local inLobby = player:GetAttribute("InLobby") == true
+	message.Text = headline(phase, root == nil)
+	message.TextColor3 = if phase == "Verlaengerung" and root and not inLobby then Color3.fromRGB(255, 120, 90) else Color3.new(1, 1, 1)
+	updateStandings(phase)
+	lobbyButton.Visible = root == nil and not inLobby and (phase == "Kampf" or phase == "Verlaengerung" or phase == "Rundenende")
+	if phase == "Siegerehrung" and not inLobby then
+		crosshair.Visible = false
+		ammo.Text = ""
+		return
 	end
-	message.Text = text
 
 	local arrows = root and root:GetAttribute("Ammo")
 	if arrows == nil then
 		ammo.Text = ""
-	elseif phase == "Warten" then
+	elseif player:GetAttribute("InLobby") then
 		ammo.Text = "Rechts: spannen · Links: schießen · R: nachladen · F: schubsen · Umschalt: sprinten · dabei C: rutschen"
 	elseif root and (root:GetAttribute("ReloadFrom") or 0) > 0 then
 		ammo.Text = "Lädt nach …"

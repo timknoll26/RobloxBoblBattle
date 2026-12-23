@@ -1,5 +1,5 @@
 --!strict
--- Baut die Map und raeumt zwischen den Runden auf.
+-- Baut die Map, raeumt zwischen den Runden auf und laesst sie in der Verlaengerung wegbrechen.
 -- In der Mitte liegt die grosse Insel (Hoehe 0), drumherum acht Startinseln auf verschiedenen Hoehen,
 -- dazwischen kleinere Zwischeninseln. Unter der Map ist nichts, nur Himmel.
 -- Jede Insel ist mit normalem Sprung, Rampe oder Plattform erreichbar. Sprint-Spruenge sind Abkuerzungen.
@@ -31,6 +31,17 @@ local movers: Folder
 local bridges: { [Part]: Vector3 } = {} -- mit normaler Groesse
 local surprisePads: { Part } = {}
 
+-- Teile, die zusammen wegbrechen: eine Insel mit allem darauf, oder ein einzelner Stein.
+type Group = { Parts: { BasePart }, Distance: number, At: number, State: string }
+type Look = { Color: Color3, Transparency: number, CanCollide: boolean, CanQuery: boolean, Size: Vector3 }
+local groups: { Group } = {}
+local middleParts: { BasePart } = {} -- alles, was auf der Mittelinsel steht
+local discs: { BasePart } = {} -- die Mittelinsel selbst
+local originals: { [BasePart]: Look } = {}
+local islands: { Spot } = {}
+local middleAt, goneAt = 0, 0
+local shrunkAt = 0
+
 local function setup(part: BasePart, name: string, color: Color3, parent: Instance?)
 	part.Name = name
 	part.Color = color
@@ -60,6 +71,7 @@ local function disc(name: string, center: Vector3, radius: number, height: numbe
 end
 
 local function island(name: string, spot: Spot, color: Color3)
+	table.insert(islands, spot)
 	local model = Instance.new("Model")
 	model.Name = name
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
@@ -266,6 +278,45 @@ local function buildInner(middle: Spot)
 	end
 end
 
+local function flatDistance(a: Vector3, b: Vector3): number
+	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+end
+
+-- Merkt sich, was zusammen wegbricht und wie alles vorher aussah.
+local function collectGroups()
+	local byIsland: { [Spot]: Group } = {}
+	for _, part in folder:GetDescendants() do
+		if not part:IsA("BasePart") then continue end
+		originals[part] = {
+			Color = part.Color,
+			Transparency = part.Transparency,
+			CanCollide = part.CanCollide,
+			CanQuery = part.CanQuery,
+			Size = part.Size,
+		}
+		local home: Spot? = nil
+		for _, place in islands do
+			if flatDistance(part.Position, place.Center) < place.Radius - 1 then
+				home = place
+			end
+		end
+		if home == islands[1] then
+			table.insert(if (part.Parent :: Instance).Name == "Mitte" then discs else middleParts, part)
+			continue
+		end
+		local group = home and byIsland[home]
+		if group == nil then
+			local center = if home then home.Center else part:GetAttribute("Base") or part.Position
+			group = { Parts = {}, Distance = flatDistance(center, Vector3.zero), At = 0, State = "" }
+			table.insert(groups, group)
+			if home then
+				byIsland[home] = group
+			end
+		end
+		table.insert((group :: Group).Parts, part)
+	end
+end
+
 function ArenaService.build()
 	-- Immer ganz geladen, damit niemand ueber fehlenden Boden laeuft.
 	folder = Instance.new("Model")
@@ -288,6 +339,7 @@ function ArenaService.build()
 	end
 	buildConnections(middle, spots)
 	buildInner(middle)
+	collectGroups()
 	folder.Parent = Workspace
 end
 
@@ -295,11 +347,113 @@ function ArenaService.center(): BasePart
 	return (Workspace :: any).Arena.Mitte.Boden
 end
 
+-- Startplaetze beim Stechen: hinter den vier Mauern der Mittelinsel, zu zweit gegenueber.
+function ArenaService.duelPoint(index: number): Vector3
+	local corner = ({ 0, 2, 1, 3 })[index]
+	return (CFrame.Angles(0, math.rad(45 + corner * 90), 0) * CFrame.new(0, 0, -23.2)).Position
+end
+
+local function warnPart(part: BasePart)
+	part.Color = part.Color:Lerp(Config.Crumble.Color, 0.7)
+end
+
+-- Das Herunterfallen zeigt jeder Client selbst, sobald sich "BrokenAt" aendert.
+local function breakPart(part: BasePart, show: boolean)
+	if show and part.Transparency < 1 then
+		part:SetAttribute("BrokenAt", time())
+	end
+	part.Transparency = 1
+	part.CanCollide = false
+	part.CanQuery = false
+end
+
+-- Legt fest, wann was wegbricht: aussen zuerst, mit etwas Zufall.
+local function planCrumble(duel: boolean)
+	local round = Config.Round
+	middleAt = if duel then Config.Duel.MiddleAt else round.MiddleAt
+	goneAt = if duel then Config.Duel.GoneAt else round.GoneAt
+	shrunkAt = 0
+	local order = {}
+	for _, group in groups do
+		group.State = ""
+		table.insert(order, { Group = group, Key = group.Distance + math.random() * 14 })
+	end
+	table.sort(order, function(a, b)
+		return a.Key > b.Key
+	end)
+	local first = round.OvertimeAt + Config.Crumble.Warning
+	for index, entry in order do
+		entry.Group.At = first + (round.MiddleAt - first) * (index - 1) / math.max(#order - 1, 1)
+		if duel then
+			entry.Group.State = "weg"
+			for _, part in entry.Group.Parts do
+				breakPart(part, false)
+			end
+		end
+	end
+end
+
+-- Laufend aufrufen. elapsed: Sekunden seit Rundenbeginn.
+function ArenaService.crumble(elapsed: number)
+	for _, group in groups do
+		if group.State == "" and elapsed >= group.At - Config.Crumble.Warning then
+			group.State = "rot"
+			for _, part in group.Parts do
+				warnPart(part)
+			end
+		elseif group.State == "rot" and elapsed >= group.At then
+			group.State = "weg"
+			for _, part in group.Parts do
+				breakPart(part, true)
+			end
+		end
+	end
+
+	-- Die Mitte: erst verschwinden die Huegel, dann schrumpft die Insel, bis nichts mehr da ist.
+	if elapsed < middleAt - Config.Crumble.Warning or elapsed - shrunkAt < 0.1 then return end
+	if shrunkAt == 0 then
+		for _, part in discs do
+			warnPart(part)
+		end
+	end
+	shrunkAt = elapsed
+	if elapsed < middleAt then return end
+	local radius = Config.Arena.MainRadius * (1 - math.clamp((elapsed - middleAt) / (goneAt - middleAt), 0, 1))
+	for _, part in middleParts do
+		local hill = part.Name == "Huegel" or part.Name == "Hang"
+		if part.CanQuery and (hill or flatDistance(part.Position, Vector3.zero) > radius - 1.5) then
+			breakPart(part, true)
+		end
+	end
+	for _, part in discs do
+		if radius < 1.5 then
+			if part.CanQuery then
+				breakPart(part, true)
+			end
+		else
+			local size = originals[part].Size
+			local scale = radius / Config.Arena.MainRadius
+			part.Size = Vector3.new(size.X, size.Y * scale, size.Z * scale)
+		end
+	end
+end
+
+local function restore()
+	for part, look in originals do
+		part.Color = look.Color
+		part.Transparency = look.Transparency
+		part.CanCollide = look.CanCollide
+		part.CanQuery = look.CanQuery
+		part.Size = look.Size
+	end
+end
+
 local SURPRISES = { "Sprungfelder!", "Turbo-Plattformen!", "Schmale Brücken!" }
 
 -- Alles aufraeumen, was von der letzten Runde uebrig ist. Mit etwas Glueck gibt es eine Ueberraschung.
 -- Nur aufrufen, wenn keine Figur auf der Map steht. Gibt den Namen der Ueberraschung zurueck.
-function ArenaService.reset(allowSurprise: boolean): string?
+function ArenaService.reset(allowSurprise: boolean, duel: boolean): string?
+	restore()
 	local projectiles = Workspace:FindFirstChild("Projectiles")
 	if projectiles then
 		projectiles:ClearAllChildren()
@@ -320,6 +474,7 @@ function ArenaService.reset(allowSurprise: boolean): string?
 	for part, size in bridges do
 		part.Size = if surprise == SURPRISES[3] then Vector3.new(Config.Surprise.NarrowWidth, size.Y, size.Z) else size
 	end
+	planCrumble(duel)
 	return surprise
 end
 

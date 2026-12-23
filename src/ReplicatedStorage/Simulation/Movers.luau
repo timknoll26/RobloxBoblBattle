@@ -1,19 +1,21 @@
 --!strict
 -- Bewegliche Plattformen. Der Ort haengt nur von der Uhrzeit ab, darum ist er ueberall gleich.
--- ArenaService legt sie in Arena.Beweglich ab, mit Mitte ("Base"), Weg ("Travel") und Dauer ("Period").
+-- ArenaService und LobbyService legen sie im Ordner "Beweglich" ab, mit Mitte ("Base"), Weg ("Travel") und Dauer ("Period").
 
 local RunService = game:GetService("RunService")
 
 local group = {}
+
+local MAPS = { "Arena", "Lobby" }
 
 -- Wie weit ist etwas gerade von seiner Mitte weg? Auch fuer Pfeile, die in einer Plattform stecken.
 function group.offset(travel: Vector3, period: number, now: number): Vector3
 	return travel * math.sin(now * math.pi * 2 / period)
 end
 
-function group.Simulate(_deltaTime: number)
-	local arena = workspace:FindFirstChild("Arena")
-	local folder = arena and arena:FindFirstChild("Beweglich")
+local function simulateMap(name: string)
+	local map = workspace:FindFirstChild(name)
+	local folder = map and map:FindFirstChild("Beweglich")
 	if folder == nil then return end
 	local now = time()
 	for _, part in folder:GetChildren() do
@@ -29,18 +31,26 @@ function group.Simulate(_deltaTime: number)
 	end
 end
 
+function group.Simulate(_deltaTime: number)
+	for _, name in MAPS do
+		simulateMap(name)
+	end
+end
+
 function group.Start()
 	if RunService:IsServer() then return end
-	task.spawn(function()
-		local folder = workspace:WaitForChild("Arena"):WaitForChild("Beweglich")
-		local function predict(part: Instance)
-			RunService:SetPredictionMode(part, Enum.PredictionMode.On)
-		end
-		folder.ChildAdded:Connect(predict)
-		for _, part in folder:GetChildren() do
-			predict(part)
-		end
-	end)
+	for _, name in MAPS do
+		task.spawn(function()
+			local folder = workspace:WaitForChild(name):WaitForChild("Beweglich")
+			local function predict(part: Instance)
+				RunService:SetPredictionMode(part, Enum.PredictionMode.On)
+			end
+			folder.ChildAdded:Connect(predict)
+			for _, part in folder:GetChildren() do
+				predict(part)
+			end
+		end)
+	end
 end
 
 return group
