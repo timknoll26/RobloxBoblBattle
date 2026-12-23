@@ -10,15 +10,19 @@ Wo diese Datei dem `SPIELPLAN.md` widerspricht, gilt diese Datei.
 - [ ] **Dynamischere Map:** verschiedene Höhen und Hindernisse.
 - [ ] **Nachladen, wo es Sinn ergibt:** Einen Bogen kann man nachladen, ein Schwarzes Loch nicht.
 
-## Zuerst entscheiden (Tim)
+## Entschieden (Tim, 23.12.2026)
 
-Zu jeder Frage steht ein Vorschlag von Claude. Er ist noch nicht beschlossen.
+- **Alle spielen in der Ego-Sicht.** Es gibt kein Umschalten auf die Sicht von oben.
+- **Ein Treffer genügt**, erst einmal. Nach dem ersten Ego-Test neu bewerten.
+- **Nachladbare Waffen behält man.** Alle anderen sind nach ihren Benutzungen weg.
+- **Der Vorrat ist unbegrenzt.** Nachladen kostet nur Zeit.
 
-- [ ] **Nur Ego oder umschaltbar?** Vorschlag: Alle Lebenden spielen in der Ego-Sicht, die Sicht von oben bleibt für Ausgeschiedene und später für Geister. Könnte man im Kampf umschalten, hätte die Sicht von oben einen unfairen Überblick.
-- [ ] **Bleibt „ein Treffer genügt"?** Vorschlag: ja, vorerst. Es ist der Kern des Spiels. Nach dem ersten Ego-Test neu bewerten.
-- [ ] **Was passiert mit „3 Benutzungen, dann ist die Waffe weg"?** Vorschlag: Nachladbare Waffen behält man, alle anderen sind nach ihren Benutzungen weg.
-- [ ] **Wie wird man eine nachladbare Waffe wieder los?** Bisher kann man mit einer Kombination nichts aufheben, bis sie leer ist. Beim Nachladen wird sie nie leer. Vorschlag: Mit einer Taste tauscht man sie gegen einen Gegenstand am Boden.
-- [ ] **Begrenzter Vorrat beim Nachladen?** Vorschlag: unbegrenzt, aber Nachladen kostet Zeit und macht angreifbar.
+## Noch offen, mit Vorschlag
+
+Diese Vorschläge gelten, solange Tim nichts anderes sagt.
+
+- [ ] **Waffe wieder loswerden:** Mit einer Taste tauscht man sie gegen einen Gegenstand am Boden. Wird erst mit Etappe 2 wichtig, weil es vorher nur den Bogen gibt.
+- [ ] **Was sehen Ausgeschiedene?** Bis zur nächsten Runde die Sicht von oben, ab Etappe 3 den Geist.
 
 ## Schritt 1: Ego-Perspektive
 
@@ -30,7 +34,7 @@ Zu jeder Frage steht ein Vorschlag von Claude. Er ist noch nicht beschlossen.
 - [ ] Eigene Waffe sichtbar im Bild, der eigene Körper ist ausgeblendet.
 - [ ] Gegner bleiben gut erkennbar: kräftige Farbe behalten. Der Bodenring hilft in der Ego-Sicht kaum noch.
 - [ ] Hinweis, wenn man von hinten geschubst oder getroffen wird, weil man es nicht mehr sieht.
-- [ ] Sicht von oben für Ausgeschiedene behalten.
+- [ ] Ausgeschiedene schauen bis zur nächsten Runde von oben zu (Vorschlag, siehe oben).
 - [ ] Tempo, Sichtfeld und Sprunghöhe neu abstimmen und in `Config` eintragen.
 
 **Fertig, wenn:** zwei Testspieler auch mit 100 ms Verzögerung dieselben Treffer sehen, zehn Runden ohne Fehler laufen und Tim Zielen und Bewegen gut findet.
@@ -51,7 +55,7 @@ Zu jeder Frage steht ein Vorschlag von Claude. Er ist noch nicht beschlossen.
 ## Schritt 3: Nachladen
 
 - [ ] Pro Waffe festlegen: nachladbar ja oder nein, Schüsse pro Ladung, Ladezeit. Alles in `Config`.
-- [ ] Taste R lädt nach. Ist die Waffe leer, startet das Nachladen beim nächsten Schussversuch von selbst.
+- [ ] Taste R lädt nach, beliebig oft. Ist die Waffe leer, startet das Nachladen beim nächsten Schussversuch von selbst.
 - [ ] Beim Nachladen kann man nicht schießen, aber laufen, springen und schubsen.
 - [ ] Der Server entscheidet, wann nachgeladen ist.
 - [ ] Anzeige für Schüsse und Ladefortschritt.

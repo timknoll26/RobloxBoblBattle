@@ -10,7 +10,8 @@ Stand: 23.12.2026. Diese Datei ist für Tim und für Claude Code.
 
 - **Etappe 1 ist spielbar:** Map, Kamera von oben, Laufen, Springen, Schubsen, Bogen, Rundenablauf.
 - **Tims Urteil:** Der starre Blick von oben fühlt sich nicht dynamisch an. Das Spiel soll eher ein kleiner Ego-Shooter werden, mit Höhen, Hindernissen und Nachladen.
-- **Nächster Schritt:** Die offenen Fragen oben in `TODO.md` klären, dann Schritt 1 bauen. Vom Umbau ist noch nichts programmiert.
+- **Entschieden:** Alle spielen in der Ego-Sicht, ein Treffer genügt erst einmal, nachladbare Waffen behält man, der Vorrat ist unbegrenzt.
+- **Nächster Schritt:** Schritt 1 aus `TODO.md` (Ego-Perspektive), sobald Tim „Start" sagt. Vom Umbau ist noch nichts programmiert.
 
 ## So steigst du wieder ein
 
