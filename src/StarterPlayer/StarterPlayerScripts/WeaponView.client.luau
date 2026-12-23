@@ -60,7 +60,29 @@ arrow.Material = Enum.Material.Neon
 -- Die eigenen Haende in der eigenen Farbe: eine haelt den Bogen, eine zieht die Sehne.
 local hand = piece("Hand", Vector3.new(0.34, 0.34, 0.34), Color3.new(1, 1, 1))
 offsets[hand] = CFrame.new(0.03, -0.05, 0.08)
-local pullHand = piece("Zughand", Vector3.new(0.2, 0.2, 0.2), Color3.new(1, 1, 1))
+local pullHand = piece("Zughand", Vector3.new(0.24, 0.24, 0.24), Color3.new(1, 1, 1))
+-- Unterarm, damit die Hand nicht in der Luft schwebt
+local sleeve = piece("Arm", Vector3.new(0.27, 0.27, 1.5), Color3.new(1, 1, 1))
+offsets[sleeve] = CFrame.lookAt(Vector3.new(0.05, -0.1, 0.12), Vector3.new(0.45, -0.75, 1.3)) * CFrame.new(0, 0, -0.72)
+local cuff = piece("Leder", Vector3.new(0.34, 0.34, 0.3), Color3.fromRGB(110, 65, 30))
+offsets[cuff] = offsets[sleeve] * CFrame.new(0, 0, 0.35)
+for _, round in { hand, pullHand, sleeve, cuff } do
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Scale = Vector3.one * (if round == hand then 1.2 else 1)
+	mesh.Parent = round
+end
+-- Goldene Ringe am Griff, Kappen in der eigenen Farbe
+local GOLD = Color3.fromRGB(255, 205, 60)
+for _, side in { 1, -1 } do
+	offsets[piece("Ring", Vector3.new(0.2, 0.05, 0.23), GOLD)] = CFrame.new(0, 0.24 * side, 0)
+end
+local caps = { piece("Kappe", Vector3.new(0.11, 0.11, 0.11), GOLD), piece("Kappe", Vector3.new(0.11, 0.11, 0.11), GOLD) }
+local arrowTip = piece("Pfeilspitze", Vector3.new(0.13, 0.13, 0.13), Color3.fromRGB(70, 75, 90))
+local feathers = {
+	piece("Feder", Vector3.new(0.02, 0.24, 0.3), Color3.new(1, 1, 1)),
+	piece("Feder", Vector3.new(0.24, 0.02, 0.3), Color3.new(1, 1, 1)),
+}
 
 -- draw: 0 = Sehne gerade, 1 = ganz aufgezogen
 local function bend(draw: number)
@@ -73,7 +95,14 @@ local function bend(draw: number)
 		stretch(arm.Upper, middle, outer)
 		stretch(arm.String, outer, nock)
 	end
+	for index, cap in caps do
+		offsets[cap] = CFrame.new(0, (1.15 - 0.1 * draw) * (3 - 2 * index), 0.45 + 0.2 * draw)
+	end
 	offsets[arrow] = CFrame.new(nock - Vector3.zAxis * 0.8)
+	offsets[arrowTip] = CFrame.new(nock - Vector3.zAxis * 1.62) * CFrame.Angles(0, 0, math.rad(45)) * CFrame.Angles(math.rad(45), 0, 0)
+	for _, feather in feathers do
+		offsets[feather] = CFrame.new(nock - Vector3.zAxis * 0.22)
+	end
 	offsets[pullHand] = CFrame.new(nock + Vector3.new(0.02, -0.02, 0.1))
 	pullHand.Transparency = if draw > 0 then 0 else 1
 end
@@ -111,6 +140,7 @@ RunService:BindToRenderStep("WeaponView", Enum.RenderPriority.Camera.Value + 3, 
 	arrow.Color = if root:GetAttribute("Lucky") then Config.LuckyColor else color
 	hand.Color = color
 	pullHand.Color = color
+	sleeve.Color = color:Lerp(Color3.new(), 0.12)
 
 	local now = time()
 	local readyAt = root:GetAttribute("UseReadyAt") or 0
@@ -121,6 +151,11 @@ RunService:BindToRenderStep("WeaponView", Enum.RenderPriority.Camera.Value + 3, 
 	local lower = math.min(1, math.sin(reload * math.pi) * 1.5)
 	local empty = (root:GetAttribute("Ammo") or 0) <= 0 and reload < 0.5
 	arrow.Transparency = if now < readyAt or empty then 1 else 0
+	arrowTip.Transparency = arrow.Transparency
+	for _, feather in feathers do
+		feather.Transparency = arrow.Transparency
+		feather.Color = arrow.Color:Lerp(Color3.new(1, 1, 1), 0.75)
+	end
 	local pushedAt = root:GetAttribute("PushedAt") or 0
 	local push = if pushedAt > 0 then math.sin(fade(now - pushedAt, PUSH_TIME) * math.pi) else 0
 

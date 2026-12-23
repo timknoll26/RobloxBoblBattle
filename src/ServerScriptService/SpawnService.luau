@@ -56,42 +56,81 @@ local function description(color: Color3): HumanoidDescription
 	return d
 end
 
-local function addBow(character: Model, root: BasePart)
+-- Haengt ein Schmuckstueck an ein Koerperteil. Es hat kein Gewicht und wird nie getroffen.
+local function attach(parent: Instance, to: BasePart, name: string, size: Vector3, offset: CFrame, color: Color3, round: boolean?): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.Color = color
+	part.Material = Enum.Material.SmoothPlastic
+	part.Massless = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.CFrame = to.CFrame * offset
+	if round then
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Sphere
+		mesh.Parent = part
+	end
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = to
+	weld.Part1 = part
+	weld.Parent = part
+	part.Parent = parent
+	return part
+end
+
+local LEATHER = Color3.fromRGB(110, 65, 30)
+local STRING = Color3.fromRGB(240, 235, 215)
+
+-- Stehender Bogen vor der Figur. Die linke Hand greift ihn (Effects).
+local function addBow(character: Model, root: BasePart, color: Color3)
 	local bow = Instance.new("Model")
 	bow.Name = "Bow"
-	for _, side in { -1, 0, 1 } do
-		local part = Instance.new("Part")
-		part.Name = "Holz"
-		part.Size = Vector3.new(1.5, 0.35, 0.35)
-		part.Color = Color3.fromRGB(110, 65, 30)
-		part.Material = Enum.Material.SmoothPlastic
-		part.Massless = true
-		part.CanCollide = false
-		part.CanTouch = false
-		part.CanQuery = false
-		part.CFrame = root.CFrame * CFrame.new(side * 1.3, 0.3, -1.9 + math.abs(side) * 0.4) * CFrame.Angles(0, math.rad(-35 * side), 0)
-		local weld = Instance.new("WeldConstraint")
-		weld.Part0 = root
-		weld.Part1 = part
-		weld.Parent = part
-		part.Parent = bow
+	local middle = CFrame.new(-0.1, 0.3, -1.9)
+	attach(bow, root, "Griff", Vector3.new(0.3, 0.8, 0.32), middle, LEATHER:Lerp(Color3.new(), 0.4))
+	for _, side in { -1, 1 } do
+		attach(bow, root, "Holz", Vector3.new(0.24, 1.05, 0.26), middle * CFrame.new(0, 0.8 * side, 0.12) * CFrame.Angles(math.rad(16 * side), 0, 0), LEATHER)
+		attach(bow, root, "Holz", Vector3.new(0.2, 0.9, 0.22), middle * CFrame.new(0, 1.6 * side, 0.45) * CFrame.Angles(math.rad(32 * side), 0, 0), LEATHER)
+		attach(bow, root, "Spitze", Vector3.new(0.26, 0.26, 0.26), middle * CFrame.new(0, 2 * side, 0.7), color, true)
 	end
-	local arrow = Instance.new("Part")
-	arrow.Name = "Pfeil"
-	arrow.Size = Vector3.new(0.3, 0.3, 2.6)
-	arrow.Color = root.Parent and (Players:GetPlayerFromCharacter(character) :: any):GetAttribute("Color") or Color3.new(1, 1, 1)
-	arrow.Material = Enum.Material.Neon
-	arrow.Massless = true
-	arrow.CanCollide = false
-	arrow.CanTouch = false
-	arrow.CanQuery = false
-	arrow.CFrame = root.CFrame * CFrame.new(0, 0.5, -2.2)
-	local arrowWeld = Instance.new("WeldConstraint")
-	arrowWeld.Part0 = root
-	arrowWeld.Part1 = arrow
-	arrowWeld.Parent = arrow
-	arrow.Parent = bow
+	attach(bow, root, "Sehne", Vector3.new(0.05, 3.95, 0.05), middle * CFrame.new(0, 0, 0.7), STRING)
+	attach(bow, root, "Pfeil", Vector3.new(0.22, 0.22, 2.8), CFrame.new(0, 0.5, -1.6), color).Material = Enum.Material.Neon
 	bow.Parent = character
+end
+
+-- Augen, Stirnband, Guertel und Koecher. Alle tragen dasselbe, nur die Farbe ist anders.
+local function dress(character: Model, color: Color3)
+	local head = character:FindFirstChild("Head") :: BasePart?
+	local chest = character:FindFirstChild("UpperTorso") :: BasePart?
+	local hips = character:FindFirstChild("LowerTorso") :: BasePart?
+	if head == nil or chest == nil or hips == nil then return end
+	local outfit = Instance.new("Model")
+	outfit.Name = "Ausruestung"
+	for _, child in head:GetChildren() do
+		if child:IsA("Decal") then
+			child:Destroy()
+		end
+	end
+	local dark, bright = color:Lerp(Color3.new(), 0.45), color:Lerp(Color3.new(1, 1, 1), 0.7)
+	local front = -head.Size.Z / 2
+	for _, side in { -1, 1 } do
+		attach(outfit, head, "Auge", Vector3.new(0.34, 0.46, 0.16), CFrame.new(0.25 * side, 0, front), Color3.new(1, 1, 1), true)
+		attach(outfit, head, "Pupille", Vector3.new(0.17, 0.26, 0.1), CFrame.new(0.23 * side, -0.02, front - 0.06), Color3.fromRGB(35, 30, 45), true)
+		attach(outfit, head, "Band", Vector3.new(0.16, 0.8, 0.08), CFrame.new(0.14 * side, 0, -front + 0.1) * CFrame.Angles(math.rad(-20), 0, math.rad(16 * side)), dark)
+	end
+	attach(outfit, head, "Stirnband", Vector3.new(head.Size.X * 1.04, 0.24, head.Size.Z * 1.04), CFrame.new(0, 0.36, 0), dark, true)
+	attach(outfit, hips, "Guertel", Vector3.new(hips.Size.X + 0.12, 0.3, hips.Size.Z + 0.12), CFrame.new(0, hips.Size.Y / 2, 0), LEATHER)
+	attach(outfit, hips, "Schnalle", Vector3.new(0.4, 0.4, 0.12), CFrame.new(0, hips.Size.Y / 2, -hips.Size.Z / 2 - 0.08), Color3.fromRGB(255, 205, 60))
+	-- Koecher schraeg auf dem Ruecken
+	local quiver = CFrame.new(0.15, 0.15, chest.Size.Z / 2 + 0.3) * CFrame.Angles(0, 0, math.rad(-25))
+	attach(outfit, chest, "Koecher", Vector3.new(0.6, 1.7, 0.55), quiver, LEATHER)
+	attach(outfit, chest, "Rand", Vector3.new(0.7, 0.2, 0.65), quiver * CFrame.new(0, 0.8, 0), Color3.fromRGB(255, 205, 60))
+	for index = -1, 1 do
+		attach(outfit, chest, "Feder", Vector3.new(0.14, 0.6, 0.3), quiver * CFrame.new(index * 0.19, 1.15 + (index % 2) * -0.1, 0), bright)
+	end
+	outfit.Parent = character
 end
 
 function SpawnService.remove(player: Player)
@@ -166,7 +205,9 @@ local function load(player: Player, position: Vector3, attackFrom: number, wante
 		root:SetAttribute(name, value)
 	end
 
-	addBow(character, root)
+	local color = player:GetAttribute("Color") or Color3.new(1, 1, 1)
+	addBow(character, root, color)
+	dress(character, color)
 	local standing = position + Vector3.yAxis * (humanoid.HipHeight + root.Size.Y / 2 + 0.2)
 	character:PivotTo(CFrame.lookAlong(standing, look))
 	return true

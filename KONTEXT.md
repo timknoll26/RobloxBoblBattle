@@ -15,7 +15,7 @@ Stand: 23.12.2026. Diese Datei ist für Tim und für Claude Code.
 - **Offene Fragen** entscheidet Claude so, dass es mehr Spaß macht und etwas Zufall hineinkommt (Tims Auftrag). Die bisherigen Entscheidungen stehen in `ERLEDIGT.md`.
 - **Tims Urteil zur Ego-Sicht:** Spannen und Pfeiltempo sind gut. Die Maus war viel zu schnell, weil die Bremse bis 23.12.2026 nie wirkte. Jetzt steht sie auf 0,33, das fand Tim gut.
 - **Neu festgelegt (Tim, 23.12.2026):** erst ein einfacher Modus ohne Verschmelzen, keine Bots, nur PC.
-- **Nächster Schritt:** Tim testet Paket 1 und 2. Paket 3 ist in Arbeit.
+- **Nächster Schritt:** Tim testet Paket 1 bis 3. Paket 4 (`TODO.md`) erst nach seinem Okay.
 - **Alter Stand:** Der Code mit der Sicht von oben liegt in Git unter `etappe-1`.
 
 ## So steigst du wieder ein
@@ -54,7 +54,7 @@ Nur im Ort und nicht in `src/` stehen:
 
 - `Workspace.AuthorityMode = Server`
 - `Players.CharacterAutoLoads = false`
-- Licht und Himmel: Mond und Sonne aus, Effekte entfernt, Glanz auf 0. `Lighting.Atmosphere` färbt alles blau, sonst sieht der Himmel unten wie ein grauer Boden aus.
+- Licht und Himmel: Mond und Sonne aus, Glanz auf 0, `ClockTime` 14.6, `Brightness` 2.6, dazu die Effekte `Farben` (kräftigere Farben) und `Leuchten` (leichter Schein). `Lighting.Atmosphere` färbt alles blau, sonst sieht der Himmel unten wie ein grauer Boden aus.
 - Bodenplatte und Startpunkt der Vorlage sind gelöscht. Die Inseln baut `ArenaService` beim Start, im Bearbeiten-Modus ist die Welt deshalb leer.
 
 Die Skripte `Client` und `Server` unter `Simulation` sind normale `Script`-Objekte mit `RunContext` Client beziehungsweise Server.
@@ -90,6 +90,8 @@ StarterPlayerScripts/
   Audio               Baustein für Töne und Musik
   Sounds              hört auf das Spiel und spielt den passenden Ton
   Wind                leichte Windspuren beim Rutschen
+  Decor               Baustein für Verzierungen, die an einem Mapteil hängen
+  Scenery             wie Inseln, Mauern, Wahrzeichen und Himmel aussehen
 ```
 
 Zustände wie Munition oder Abklingzeiten stehen als Attribute am `HumanoidRootPart`, die der Bewegung (Sprint, Rutschen) am `Humanoid`.
@@ -103,6 +105,8 @@ Zustände wie Munition oder Abklingzeiten stehen als Attribute am `HumanoidRootP
 - **Pfeile starten am Auge,** nicht am Bogen. So fliegen sie genau durch das Fadenkreuz.
 - **Figuren haben neue Gelenke** (`AnimationConstraint`). `Transform` zu setzen wirkt nicht, auch die alte Rutschhaltung hat deshalb nie gewirkt. Für Haltungen `IKControl` benutzen.
 - **Töne:** Roblox legt das Ohr selbst an die Kamera. Ein eigener `AudioListener` dazu macht alles doppelt. Schritte, Sprung und Landung spielt Roblox von allein.
+- **Aussehen und Spielregeln sind getrennt:** Der Server baut nur einfache Teile. `Scenery` verziert sie beim Spieler nach ihrem Namen. Ein neues Teil mit bekanntem Namen, etwa `Mauer`, bekommt das Aussehen von allein.
+- **Testfenster im Hintergrund** liefen nur mit 15 Bildern pro Sekunde, vermutlich bremst Studio sie. Bildrate nur im aktiven Fenster messen.
 - **Maustempo:** `Vector2Scale` am `MouseBinding` zu ändern wirkt nicht. Gemessen mit Tims Maus: immer 0,5 Grad je Pixel, egal welcher Wert. Darum bremst `Camera` die fertige Drehung (`slowDown`). Simulierte Mausbewegung liefert keine Pixel, das Tempo muss also Tim prüfen.
 - **Höchstens 1024 Bytes Attribute je Objekt.** Sonst kommt „Attribute total payload exceeds 1024 bytes". Für neue Waffen also auf den Platz achten.
 - **Nach dem Erscheinen steht man 0,6 Sekunden fest.** Sonst läuft die Figur bei Verzögerung in die alte Blickrichtung und fällt von der Startinsel.

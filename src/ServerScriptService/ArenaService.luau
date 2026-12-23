@@ -228,12 +228,27 @@ local function buildMiddle(middle: Spot)
 	end
 end
 
+local LANDMARKS = {
+	{ Kind = "Baum", Size = Vector3.new(1.8, 14, 1.8), Color = Color3.fromRGB(120, 78, 48) },
+	{ Kind = "Windmuehle", Size = Vector3.new(4, 15, 4), Color = Color3.fromRGB(240, 230, 210) },
+	{ Kind = "Wasserfall", Size = Vector3.new(4, 5, 3), Color = Color3.fromRGB(150, 152, 165) },
+	{ Kind = "Pilz", Size = Vector3.new(2.4, 10, 2.4), Color = Color3.fromRGB(250, 235, 215) },
+	{ Kind = "Kirsche", Size = Vector3.new(1.8, 13, 1.8), Color = Color3.fromRGB(105, 70, 60) },
+	{ Kind = "Kristall", Size = Vector3.new(2.6, 9, 2.6), Color = Color3.fromRGB(90, 220, 235) },
+	{ Kind = "Leuchtturm", Size = Vector3.new(4, 17, 4), Color = Color3.fromRGB(250, 245, 235) },
+	{ Kind = "Tanne", Size = Vector3.new(1.6, 14, 1.6), Color = Color3.fromRGB(110, 72, 45) },
+}
+
 local function buildCover(index: number)
 	local frame = inwards(spot(index).Center)
 	block("Mauer", frame * CFrame.new(0, 0, -1), Vector3.new(11, 9, 2), WALL)
 	for _, side in { -1, 1 } do
 		block("Kiste", frame * CFrame.new(6.5 * side, 0, 6), Vector3.new(5, 9, 5), WOOD)
 	end
+	-- Wahrzeichen am aeusseren Rand, hinter dem Startplatz. Wie es aussieht, macht Scenery.
+	local kind = LANDMARKS[index]
+	local mark = block("Merkmal", frame * CFrame.new(0, 0, 12), kind.Size, kind.Color)
+	mark:SetAttribute("Kind", kind.Kind)
 	block("Fels", frame * CFrame.new(if index % 2 == 0 then 6.5 else -6.5, 0, -7) * CFrame.Angles(0, 0.6, 0), Vector3.new(4.5, 5, 4.5), STONE)
 end
 
@@ -294,6 +309,8 @@ local function collectGroups()
 			CanQuery = part.CanQuery,
 			Size = part.Size,
 		}
+		part:SetAttribute("Look", part.Color) -- fuer die Verzierungen beim Spieler
+		part:SetAttribute("Full", part.Size)
 		local home: Spot? = nil
 		for _, place in islands do
 			if flatDistance(part.Position, place.Center) < place.Radius - 1 then

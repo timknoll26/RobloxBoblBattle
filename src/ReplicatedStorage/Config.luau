@@ -141,6 +141,10 @@ return {
 		FeedTime = 6, -- so lange bleibt eine Meldung stehen, wer wen erwischt hat
 	},
 
+	Look = {
+		MinFrames = 45, -- weniger Bilder pro Sekunde: Halme, Blumen, Wurzeln und Blaetter ausblenden
+	},
+
 	Feel = {
 		Shake = true, -- Wippen und Wackeln der Kamera; aus, wem davon schwindelig wird
 		Bob = 0.07, -- Wippen beim Laufen

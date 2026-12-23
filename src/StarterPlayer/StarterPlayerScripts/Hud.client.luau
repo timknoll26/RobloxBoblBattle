@@ -38,8 +38,91 @@ local function label(name: string, position: UDim2, anchor: Vector2, size: numbe
 end
 
 local message = label("Message", UDim2.new(0.5, 0, 0, 8), Vector2.new(0.5, 0), 30)
-local ammo = label("Ammo", UDim2.new(0.5, 0, 1, -6), Vector2.new(0.5, 1), 24)
+local ammo = label("Ammo", UDim2.new(0.5, 0, 1, -72), Vector2.new(0.5, 1), 24)
 local info = label("Info", UDim2.fromScale(0.5, 0.3), Vector2.new(0.5, 0.5), 34)
+
+-- Gemeinsamer Stil: dunkle, runde Felder mit weisser Schrift
+local DARK = Color3.fromRGB(28, 32, 52)
+local function panel(name: string, parent: Instance, position: UDim2, anchor: Vector2): Frame
+	local frame = Instance.new("Frame")
+	frame.Name = name
+	frame.AnchorPoint = anchor
+	frame.Position = position
+	frame.AutomaticSize = Enum.AutomaticSize.XY
+	frame.BackgroundColor3 = DARK
+	frame.BackgroundTransparency = 0.25
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0, 14)
+	round.Parent = frame
+	local space = Instance.new("UIPadding")
+	space.PaddingLeft, space.PaddingRight = UDim.new(0, 14), UDim.new(0, 14)
+	space.PaddingTop, space.PaddingBottom = UDim.new(0, 6), UDim.new(0, 6)
+	space.Parent = frame
+	local row = Instance.new("UIListLayout")
+	row.FillDirection = Enum.FillDirection.Horizontal
+	row.VerticalAlignment = Enum.VerticalAlignment.Center
+	row.SortOrder = Enum.SortOrder.LayoutOrder
+	row.Padding = UDim.new(0, 14)
+	row.Parent = frame
+	frame.Parent = parent
+	return frame
+end
+
+local function word(parent: Instance, text: string, size: number): TextLabel
+	local item = Instance.new("TextLabel")
+	item.LayoutOrder = #parent:GetChildren()
+	item.AutomaticSize = Enum.AutomaticSize.X
+	item.Size = UDim2.fromOffset(0, size * 1.2)
+	item.BackgroundTransparency = 1
+	item.Font = Enum.Font.FredokaOne
+	item.TextSize = size
+	item.TextColor3 = Color3.new(1, 1, 1)
+	item.Text = text
+	item.Parent = parent
+	return item
+end
+
+-- Oben im Kampf: Runde, Uhr, wie viele noch leben
+local topBar = panel("TopBar", gui, UDim2.new(0.5, 0, 0, 10), Vector2.new(0.5, 0))
+local roundWord = word(topBar, "", 22)
+local clockWord = word(topBar, "", 28)
+local leftWord = word(topBar, "", 22)
+
+-- Unten: ein Pfeil-Symbol je Schuss
+local quiver = panel("Quiver", gui, UDim2.new(0.5, 0, 1, -14), Vector2.new(0.5, 1))
+local arrowIcons: { { Frame } } = {}
+for index = 1, Config.Bow.Uses do
+	local icon = Instance.new("Frame")
+	icon.LayoutOrder = index
+	icon.Size = UDim2.fromOffset(16, 38)
+	icon.BackgroundTransparency = 1
+	icon.Parent = quiver
+	local pieces = {}
+	for _, spec in { { 4, 28, 20, 0 }, { 11, 11, 7, 45 }, { 14, 4, 30, 0 }, { 14, 4, 36, 0 } } do
+		local line = Instance.new("Frame")
+		line.AnchorPoint = Vector2.new(0.5, 0.5)
+		line.Size = UDim2.fromOffset(spec[1], spec[2])
+		line.Position = UDim2.new(0.5, 0, 0, spec[3])
+		line.Rotation = spec[4]
+		line.BorderSizePixel = 0
+		line.Parent = icon
+		table.insert(pieces, line)
+	end
+	arrowIcons[index] = pieces
+end
+
+-- In der Lobby: welche Taste was macht
+local keys = panel("Keys", gui, UDim2.new(0.5, 0, 1, -14), Vector2.new(0.5, 1))
+for _, spec in { { "Maus rechts", "spannen" }, { "Maus links", "schießen" }, { "R", "nachladen" }, { "F", "schubsen" }, { "Umschalt", "sprinten" }, { "dabei C", "rutschen" } } do
+	local key = word(keys, " " .. spec[1] .. " ", 17)
+	key.BackgroundTransparency = 0
+	key.BackgroundColor3 = Color3.new(1, 1, 1)
+	key.TextColor3 = DARK
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0, 6)
+	round.Parent = key
+	word(keys, spec[2], 17)
+end
 
 -- Fadenkreuz: vier Striche um einen Punkt, der Punkt ist genau die Bildmitte.
 local crosshair = Instance.new("Frame")
@@ -148,8 +231,8 @@ standings.Name = "Standings"
 standings.AnchorPoint = Vector2.new(0, 0.5)
 standings.Position = UDim2.new(0, 24, 0.5, 0)
 standings.Size = UDim2.fromOffset(380, 330)
-standings.BackgroundColor3 = Color3.new(0, 0, 0)
-standings.BackgroundTransparency = 0.45
+standings.BackgroundColor3 = DARK
+standings.BackgroundTransparency = 0.25
 standings.Font = Enum.Font.FredokaOne
 standings.TextSize = 26
 standings.LineHeight = 1.3
@@ -273,13 +356,13 @@ end
 
 local function feedText(reason: string, victim: Player, by: Player?): string
 	if reason == "Pfeil" then
-		return (if by then colored(by) else "Jemand") .. " trifft " .. colored(victim)
+		return (if by then colored(by) else "?") .. "  🏹  " .. colored(victim)
 	elseif by and by ~= victim then
-		return colored(by) .. " schubst " .. colored(victim) .. " runter"
+		return colored(by) .. "  👊  " .. colored(victim)
 	elseif reason == "Sturz" then
-		return colored(victim) .. " ist abgestürzt"
+		return "☁️  " .. colored(victim)
 	end
-	return colored(victim) .. " ist raus"
+	return "👋  " .. colored(victim)
 end
 
 local noticeEvent = ReplicatedStorage:WaitForChild("Notice") :: RemoteEvent
@@ -402,14 +485,39 @@ local function headline(phase: string, out: boolean): string
 			return "Match startet in " .. left
 		end
 		return "Ein Match läuft – gleich bist du dabei"
+	elseif phase == "Verlaengerung" and not out then
+		return "Alles bricht weg, ab in die Mitte!"
 	elseif phase == "Kampf" or phase == "Verlaengerung" then
-		local clock = string.format("%d:%02d", left // 60, left % 60)
-		if phase == "Verlaengerung" and not out then
-			return "Verlängerung! Alles bricht weg, ab in die Mitte! · " .. clock
-		end
-		return title .. " · " .. clock .. " · Noch " .. (state:GetAttribute("Left") or 0) .. " übrig"
+		return ""
 	end
 	return title
+end
+
+-- Runde, Uhr und Ueberlebende. In der Verlaengerung wird das Feld rot.
+local function updateTopBar(phase: string, inLobby: boolean)
+	topBar.Visible = not inLobby and (phase == "Kampf" or phase == "Verlaengerung")
+	message.Position = UDim2.new(0.5, 0, 0, if topBar.Visible then 62 else 8)
+	if not topBar.Visible then return end
+	local left = math.max(0, math.ceil((state:GetAttribute("EndsAt") or 0) - time()))
+	roundWord.Text = state:GetAttribute("Message") or ""
+	clockWord.Text = string.format("⏱️ %d:%02d", left // 60, left % 60)
+	leftWord.Text = "👥 " .. (state:GetAttribute("Left") or 0)
+	topBar.BackgroundColor3 = if phase == "Verlaengerung" then Color3.fromRGB(190, 45, 45) else DARK
+end
+
+local function updateQuiver(root: BasePart?, hidden: boolean)
+	quiver.Visible = root ~= nil and not hidden
+	if root == nil or hidden then return end
+	local count = root:GetAttribute("Ammo") or 0
+	local color = player:GetAttribute("Color") or Color3.new(1, 1, 1)
+	for index, pieces in arrowIcons do
+		-- Der Glueckspfeil ist immer der naechste.
+		local shown = if index == count and root:GetAttribute("Lucky") then Config.LuckyColor else color:Lerp(Color3.new(1, 1, 1), 0.25)
+		for _, line in pieces do
+			line.BackgroundColor3 = if index <= count then shown else Color3.new(1, 1, 1)
+			line.BackgroundTransparency = if index <= count then 0 else 0.8
+		end
+	end
 end
 
 local PLACE_COLORS = { "#FFCD3C", "#C8D0DC", "#D78C50" }
@@ -457,6 +565,9 @@ RunService.RenderStepped:Connect(function()
 	message.Text = headline(phase, root == nil)
 	message.TextColor3 = if phase == "Verlaengerung" and root and not inLobby then Color3.fromRGB(255, 120, 90) else Color3.new(1, 1, 1)
 	updateStandings(phase)
+	updateTopBar(phase, inLobby)
+	updateQuiver(root, inLobby or phase == "Siegerehrung")
+	keys.Visible = inLobby
 	lobbyButton.Visible = root == nil and not inLobby and (phase == "Kampf" or phase == "Verlaengerung" or phase == "Rundenende")
 	if phase == "Siegerehrung" and not inLobby then
 		crosshair.Visible = false
@@ -467,13 +578,9 @@ RunService.RenderStepped:Connect(function()
 	local arrows = root and root:GetAttribute("Ammo")
 	if arrows == nil then
 		ammo.Text = ""
-	elseif player:GetAttribute("InLobby") then
-		ammo.Text = "Rechts: spannen · Links: schießen · R: nachladen · F: schubsen · Umschalt: sprinten · dabei C: rutschen"
-	elseif root and (root:GetAttribute("ReloadFrom") or 0) > 0 then
-		ammo.Text = "Lädt nach …"
-	elseif arrows <= 0 then
-		ammo.Text = "Leer! Nachladen mit R"
+	elseif arrows <= 0 and root and (root:GetAttribute("ReloadFrom") or 0) == 0 then
+		ammo.Text = "Nachladen mit R"
 	else
-		ammo.Text = "Pfeile: " .. arrows .. "/" .. Config.Bow.Uses .. (if root and root:GetAttribute("Lucky") then " · Glückspfeil!" else "")
+		ammo.Text = if root and root:GetAttribute("Lucky") then "Glückspfeil!" else ""
 	end
 end)

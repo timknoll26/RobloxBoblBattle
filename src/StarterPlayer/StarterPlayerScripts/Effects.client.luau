@@ -63,7 +63,7 @@ local function ensureOutline(player: Player, character: Model)
 	outline.Name = "Umriss"
 	outline.DepthMode = Enum.HighlightDepthMode.Occluded
 	outline.FillColor = color
-	outline.FillTransparency = 0.6
+	outline.FillTransparency = 0.8
 	outline.OutlineColor = color:Lerp(Color3.new(1, 1, 1), 0.5)
 	outline.Parent = character
 end
@@ -71,7 +71,7 @@ end
 -- Haltung der anderen Figuren. IKControl zieht ein Koerperteil zu einem Zielpunkt an der Figur.
 -- (Joint.Transform wirkt bei den neuen Gelenken von Roblox nicht mehr.)
 local BOW_HAND = CFrame.new(-0.1, 0.3, -1.85)
-local SLIDE_HIPS = CFrame.new(0, -1.4, 0) * CFrame.Angles(math.rad(65), 0, 0)
+local SLIDE_HIPS = CFrame.new(0, -0.95, 0) * CFrame.Angles(math.rad(65), 0, 0)
 type Pose = { Pull: IKControl, PullTarget: Attachment, Slide: IKControl }
 local poses: { [Model]: Pose } = {}
 
@@ -190,8 +190,47 @@ local function addTrail(part: Instance)
 	trail.Parent = part
 end
 
+-- Spitze und Federn. Der Schaft ist das Geschoss selbst.
+type Bit = { Part: Part, Offset: CFrame }
+local arrowBits: { [Instance]: { Bit } } = {}
+
+local function addBits(arrow: Instance)
+	if not arrow:IsA("BasePart") or arrow.Parent == nil then return end
+	local bits = {}
+	local feather = arrow.Color:Lerp(Color3.new(1, 1, 1), 0.75)
+	for _, spec in {
+		{ Vector3.new(0.5, 0.5, 0.5), CFrame.new(0, 0, -2.05) * CFrame.Angles(0, 0, math.rad(45)) * CFrame.Angles(math.rad(45), 0, 0), Color3.fromRGB(70, 75, 90) },
+		{ Vector3.new(0.08, 0.95, 0.9), CFrame.new(0, 0, 1.55), feather },
+		{ Vector3.new(0.95, 0.08, 0.9), CFrame.new(0, 0, 1.55), feather },
+	} do
+		local part = Instance.new("Part")
+		part.Name = "Pfeilteil"
+		part.Size = spec[1] :: Vector3
+		part.Color = spec[3] :: Color3
+		part.Material = Enum.Material.SmoothPlastic
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanTouch = false
+		part.CanQuery = false
+		part.CastShadow = false
+		part.CFrame = arrow.CFrame * (spec[2] :: CFrame)
+		part.Parent = workspace
+		table.insert(bits, { Part = part, Offset = spec[2] :: CFrame })
+	end
+	arrowBits[arrow] = bits
+end
+
 projectiles.ChildAdded:Connect(function(part)
-	task.defer(addTrail, part)
+	task.defer(function()
+		addTrail(part)
+		addBits(part)
+	end)
+end)
+projectiles.ChildRemoved:Connect(function(part)
+	for _, bit in arrowBits[part] or {} do
+		bit.Part:Destroy()
+	end
+	arrowBits[part] = nil
 end)
 
 RunService.RenderStepped:Connect(function()
@@ -200,37 +239,15 @@ RunService.RenderStepped:Connect(function()
 	end
 	for _, part in projectiles:GetChildren() do
 		if part:IsA("BasePart") then
-			part.LocalTransparencyModifier = if part:GetAttribute("Removed") then 1 else 0
+			local hidden = if part:GetAttribute("Removed") then 1 else 0
+			part.LocalTransparencyModifier = hidden
+			for _, bit in arrowBits[part] or {} do
+				bit.Part.CFrame = part.CFrame * bit.Offset
+				bit.Part.Transparency = hidden
+			end
 		end
 	end
 end)
-
--- Verlaengerung: Bricht ein Teil weg, faellt eine Kopie davon nach unten.
-local FALL_TIME = 1.6
-local function watchBreaking(part: Instance)
-	if not part:IsA("BasePart") then return end
-	part:GetAttributeChangedSignal("BrokenAt"):Connect(function()
-		local copy = part:Clone()
-		copy:ClearAllChildren()
-		copy.Name = "Truemmer"
-		copy.Transparency = 0
-		copy.CanCollide = false
-		copy.CanQuery = false
-		copy.CanTouch = false
-		copy.Parent = workspace
-		local spin = CFrame.Angles(math.rad(math.random(-35, 35)), 0, math.rad(math.random(-35, 35)))
-		local goal = { CFrame = (part.CFrame - Vector3.yAxis * 120) * spin }
-		TweenService:Create(copy, TweenInfo.new(FALL_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.In), goal):Play()
-		TweenService:Create(copy, TweenInfo.new(0.5, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, FALL_TIME - 0.5), { Transparency = 1 }):Play()
-		Debris:AddItem(copy, FALL_TIME)
-	end)
-end
-
-local arena = workspace:WaitForChild("Arena")
-arena.DescendantAdded:Connect(watchBreaking)
-for _, part in arena:GetDescendants() do
-	watchBreaking(part)
-end
 
 local outEvent = ReplicatedStorage:WaitForChild("PlayerOut") :: RemoteEvent
 outEvent.OnClientEvent:Connect(function(position: Vector3, color: Color3?, _reason: string)

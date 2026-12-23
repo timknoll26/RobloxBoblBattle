@@ -1,6 +1,6 @@
 # ToDo: Vom Prototyp zum Spiel
 
-Stand: 23.12.2026. **Paket 1 und 2 sind gebaut und warten auf Tims Test.** Paket 3 ist in Arbeit.
+Stand: 23.12.2026. **Paket 1 bis 3 sind gebaut und warten auf Tims Test.** Mit Paket 4 geht es erst nach seinem Okay los.
 
 Fertige Schritte und Testergebnisse stehen in `ERLEDIGT.md`. Wo diese Datei dem `SPIELPLAN.md` widerspricht, gilt diese Datei.
 
@@ -19,7 +19,7 @@ Fertige Schritte und Testergebnisse stehen in `ERLEDIGT.md`. Wo diese Datei dem 
 Claudes Vorschlag steht jeweils dahinter. Ohne andere Antwort wird er gebaut.
 
 1. **Welche Gegenstände gibt es?** *Vorschlag: Zuerst nur der Bogen, bis er sich richtig gut anfühlt. Danach Bombe und Enterhaken zum Aufsammeln, als Extra neben dem Bogen.*
-2. **Welcher Stil?** *Vorschlag: bunte, runde Comic-Inseln am Himmel mit klaren Farben. Das passt zur jetzigen Map, und Gegner bleiben gut sichtbar.*
+2. **Welcher Stil?** *Nach Vorschlag gebaut: bunte, runde Comic-Inseln am Himmel. Gefällt er Tim?*
 3. **Wie heißt das Spiel?** „Kombo-Inseln" passt ohne Kombinationen nicht mehr. *Vorschlag: vor dem Veröffentlichen drei Namen aussuchen und Freunde fragen.*
 4. **Soll man etwas für Robux kaufen können?** *Vorschlag: zuerst nicht. Später höchstens Aussehen, nie Vorteile und keine Zufallskisten.*
 
@@ -55,20 +55,23 @@ Claudes Vorschlag steht jeweils dahinter. Ohne andere Antwort wird er gebaut.
 - [x] Ansagen für besondere Momente: Doppeltreffer, weiter Schuss, Treffer in der Luft, Serie.
 - [x] Nach dem Ausscheiden kurz zeigen, wer es war und woher der Schuss kam.
 
-**Testergebnis:** Zwei automatische Spieler haben sich mit echten Pfeilen beschossen. Treffer, Trefferzeichen, Countdown, Blick zum Schützen und die Töne lösten richtig aus, ohne neue Fehler. Rutschen allein mit Tasten geprüft. **Nicht geprüft:** wie die Töne klingen und ob die Lautstärken zueinander passen (Claude kann nicht hören), die Ansagen für besondere Treffer, die Rutschhaltung bei Gegnern im echten Spiel und alles mit 100 ms Verzögerung.
+**Testergebnis:** Zwei automatische Spieler haben sich mit echten Pfeilen beschossen. Treffer, Trefferzeichen, Countdown, Blick zum Schützen und die Töne lösten richtig aus, ohne neue Fehler. Rutschen allein mit Tasten geprüft. **Nicht geprüft:** wie die Töne klingen und ob die Lautstärken zueinander passen (Claude kann nicht hören), die Ansagen für besondere Treffer, und das meiste mit 100 ms Verzögerung.
 
-## Paket 3: Es sieht richtig gut aus
+## Paket 3: Es sieht richtig gut aus (gebaut)
 
-- [ ] **Eine Insel als Muster** im neuen Stil bauen. Tim schaut sie an, dann erst kommt der Rest dran.
-- [ ] Inseln mit runden Kanten, Gras, Felsen und hängenden Wurzeln statt glatter Scheiben.
-- [ ] Mauern, Kisten und Säulen durch schöne Modelle ersetzen. Die Trefferflächen bleiben einfach, damit Deckung fair ist.
-- [ ] Jede Insel bekommt ein Merkmal, etwa einen Baum, eine Windmühle oder einen Wasserfall. So findet man sich zurecht.
-- [ ] Himmel mit Wolken und fernen Inseln, dazu warmes Licht und weiche Schatten.
-- [ ] Bewegung in der Welt: Fahnen, Blätter, Vögel.
-- [ ] Bogen und Pfeile als richtige Modelle.
-- [ ] Figuren: eigener Roblox-Avatar oder eine eigene Figur? An einem Muster ausprobieren. Wichtig ist, dass man Gegner sofort erkennt und alle gleich große Trefferflächen haben.
-- [ ] Anzeige und Menüs in einem Stil: eine Schrift, wenige Farben, kleine Symbole statt langer Texte.
-- [ ] Bleibt auch auf schwachen PCs flüssig, Ziel 60 Bilder pro Sekunde.
+- [x] Alle Inseln im neuen Stil. Die Musterinsel zum Vorzeigen entfiel, weil Tim das ganze Paket auf einmal wollte.
+- [x] Inseln mit weichem Grasrand, rundem Fels, Wurzeln, Halmen und Blumen.
+- [x] Mauern aus Steinen, Kisten mit Rahmen, Säulen mit Efeu. Die Trefferflächen sind weiter die einfachen Teile, die Verzierung steht nur wenig über.
+- [x] **Wahrzeichen je Startinsel:** Baum, Windmühle, Wasserfall, Pilz, Kirschbaum, Kristall, Leuchtturm, Tanne. Stamm und Turm halten Pfeile auf, Laub, Pilzhut und Flügel nicht.
+- [x] Himmel mit Wolken und fernen Inseln, warmes Licht, weiche Schatten.
+- [x] Bewegung: Fahnen, Blätter, Vögel, Windmühle, Wasserfall.
+- [x] Bogen und Pfeile mit Spitze, Federn, Griff und Unterarm.
+- [x] **Figur:** eigene Figur für alle gleich, mit großen Augen, Stirnband, Gürtel und Köcher in der Spielerfarbe. So erkennt man Gegner sofort. Eigene Roblox-Avatare kämen höchstens später.
+- [x] Anzeige in einem Stil: dunkle runde Felder, Uhr und Köpfe als Symbole, Pfeile als Bildchen, Tasten als Kärtchen.
+- [x] Fällt der PC zweimal nacheinander unter 45 Bilder pro Sekunde, verschwinden Halme, Blumen, Wurzeln und Blätter von allein.
+- [ ] Auf einem schwachen PC testen. Bisher nur auf Tims PC gemessen, in der Lobby: 60 Bilder pro Sekunde mit viel Luft.
+
+**Testergebnis:** Zwei automatische Spieler, 100 ms Verzögerung, ein ganzes Match mit verkürzten Zeiten: Start, Verlängerung, Wegbrechen und Treppchen liefen ohne neue Fehler. Die Verzierung wird mit rot, schrumpft, fällt und ist nach dem Zurücksetzen wieder da. Die Rutschhaltung der Gegner stimmt. **Nicht geprüft:** das Treppchen im neuen Aussehen und fünf bis acht Spieler.
 
 ## Paket 4: Der erste Eindruck
 
@@ -121,6 +124,7 @@ Regel: **Alles Freigespielte ändert nur das Aussehen.** Neue Spieler haben dies
 
 ## Das kann Tim jetzt schon testen
 
+- [ ] Gefällt der neue Stil, und sieht man Gegner vor den bunten Inseln schnell genug?
 - [ ] Klingen die Töne gut, und ist etwas zu laut oder zu leise? Alle Werte stehen in `Config.Sounds` und `Config.Music`.
 - [ ] Ist das Wippen und Federn der Kamera angenehm oder zu viel?
 - [x] Maustempo: 0,33, aus Tims Bereich zwischen 0,27 und 0,40.
