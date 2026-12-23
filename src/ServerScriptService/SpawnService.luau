@@ -77,6 +77,8 @@ end
 function SpawnService.remove(player: Player)
 	local character = player.Character
 	player.Character = nil
+	-- Ohne Figur soll die Arena trotzdem geladen bleiben.
+	player.ReplicationFocus = ArenaService.center()
 	if character then
 		character:Destroy()
 	end
@@ -98,6 +100,9 @@ function SpawnService.spawn(player: Player, position: Vector3, ammo: number, att
 		return false
 	end
 
+	-- Wichtig: Mit gesetztem Fokus sagt der Client die eigene Figur nicht voraus.
+	player.ReplicationFocus = nil
+
 	humanoid.WalkSpeed = Config.Movement.WalkSpeed
 	humanoid.UseJumpPower = false
 	humanoid.JumpHeight = Config.Movement.JumpHeight
@@ -112,7 +117,9 @@ function SpawnService.spawn(player: Player, position: Vector3, ammo: number, att
 		PushHeld = false,
 		PushReadyAt = 0,
 		PushedAt = 0,
+		KnockFrom = 0,
 		KnockUntil = 0,
+		KnockLifted = true,
 		KnockVelocity = Vector3.zero,
 		Out = "",
 	} :: { [string]: any } do

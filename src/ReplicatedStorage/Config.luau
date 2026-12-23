@@ -33,9 +33,11 @@ return {
 		Cooldown = 1.5,
 		Range = 7,
 		MinDot = 0.4, -- wie breit der Schubs ist (1 = nur genau geradeaus)
-		Speed = 55,
+		Delay = 0.15, -- erst dann fliegt der Gegner los; verhindert Ruckeln bei langsamer Leitung
+		Speed = 45,
 		Lift = 22,
-		Duration = 0.3,
+		RampUp = 0.1, -- so lange dauert es bis zum vollen Tempo
+		Duration = 0.4,
 	},
 
 	Bow = {

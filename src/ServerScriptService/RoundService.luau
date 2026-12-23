@@ -67,7 +67,7 @@ local function checkOut()
 end
 
 local function practice()
-	setState("Warten", "Warte auf Mitspieler. Probier schon mal alles aus!")
+	setState("Warten", "Warte auf Mitspieler – übe schon mal!")
 	while #readyPlayers() < Config.Round.MinPlayers do
 		for _, player in readyPlayers() do
 			if player.Character == nil then
@@ -135,7 +135,7 @@ end
 
 local function onPlayer(player: Player)
 	SpawnService.assignColor(player)
-	player.ReplicationFocus = ArenaService.center() -- die ganze Arena bleibt immer geladen
+	SpawnService.remove(player)
 end
 
 function RoundService.start()

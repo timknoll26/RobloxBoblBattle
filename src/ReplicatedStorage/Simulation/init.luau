@@ -8,8 +8,8 @@ local RunService = game:GetService("RunService")
 local CONTEXT_NAME = "GameplayContext"
 
 local GROUPS: { any } = {
-	require(script.PlayerMovement),
-	require(script.Combat),
+	require(script:WaitForChild("PlayerMovement")),
+	require(script:WaitForChild("Combat")),
 }
 
 local module = {}

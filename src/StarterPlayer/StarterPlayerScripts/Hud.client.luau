@@ -11,16 +11,20 @@ local state = ReplicatedStorage:WaitForChild("RoundState")
 local gui = Instance.new("ScreenGui")
 gui.Name = "Hud"
 gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
 
 local function label(name: string, position: UDim2, anchor: Vector2, size: number): TextLabel
 	local text = Instance.new("TextLabel")
 	text.Name = name
 	text.AnchorPoint = anchor
 	text.Position = position
-	text.Size = UDim2.new(0.9, 0, 0, size * 1.3)
+	text.Size = UDim2.new(0.55, 0, 0, size * 1.3)
 	text.BackgroundTransparency = 1
 	text.Font = Enum.Font.FredokaOne
-	text.TextSize = size
+	text.TextScaled = true
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = size
+	limit.Parent = text
 	text.TextColor3 = Color3.new(1, 1, 1)
 	local stroke = Instance.new("UIStroke")
 	stroke.Thickness = 3
@@ -29,8 +33,8 @@ local function label(name: string, position: UDim2, anchor: Vector2, size: numbe
 	return text
 end
 
-local message = label("Message", UDim2.new(0.5, 0, 0, 12), Vector2.new(0.5, 0), 40)
-local ammo = label("Ammo", UDim2.new(0.5, 0, 1, -16), Vector2.new(0.5, 1), 30)
+local message = label("Message", UDim2.new(0.5, 0, 0, 8), Vector2.new(0.5, 0), 30)
+local ammo = label("Ammo", UDim2.new(0.5, 0, 1, -6), Vector2.new(0.5, 1), 24)
 gui.Parent = player:WaitForChild("PlayerGui")
 
 RunService.RenderStepped:Connect(function()

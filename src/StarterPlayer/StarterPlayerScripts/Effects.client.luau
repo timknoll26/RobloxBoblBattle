@@ -65,8 +65,9 @@ local function updatePlayer(player: Player)
 	look.Ring.Visible = root.Position.Y > 0
 	look.Ring.CFrame = flatOnGround(root.Position, 0.1)
 
-	local age = time() - (root:GetAttribute("PushedAt") or 0)
-	look.Wave.Visible = age >= 0 and age < PUSH_SHOW_TIME and (root:GetAttribute("PushedAt") or 0) > 0
+	local pushedAt = root:GetAttribute("PushedAt") or 0
+	local age = time() - pushedAt
+	look.Wave.Visible = pushedAt > 0 and age >= 0 and age < PUSH_SHOW_TIME
 	if look.Wave.Visible then
 		local progress = age / PUSH_SHOW_TIME
 		look.Wave.Radius = 1 + 2 * progress

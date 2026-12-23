@@ -34,8 +34,9 @@ local function applyPush(player: Player, root: BasePart, direction: Vector3, now
 		if flat.Magnitude > Config.Push.Range or math.abs(offset.Y) > 5 then continue end
 		if flat.Magnitude > 1.5 and flat.Unit:Dot(direction) < Config.Push.MinDot then continue end
 		target:SetAttribute("KnockVelocity", direction * Config.Push.Speed)
-		target:SetAttribute("KnockUntil", now + Config.Push.Duration)
-		target.AssemblyLinearVelocity = direction * Config.Push.Speed + Vector3.yAxis * Config.Push.Lift
+		target:SetAttribute("KnockFrom", now + Config.Push.Delay)
+		target:SetAttribute("KnockUntil", now + Config.Push.Delay + Config.Push.Duration)
+		target:SetAttribute("KnockLifted", false)
 	end
 end
 
@@ -54,9 +55,17 @@ local function simulatePush(player: Player, root: BasePart, context: Instance)
 end
 
 local function simulateKnock(root: BasePart)
-	if time() >= (root:GetAttribute("KnockUntil") or 0) then return end
-	local knock = root:GetAttribute("KnockVelocity") or Vector3.zero
-	root.AssemblyLinearVelocity = Vector3.new(knock.X, root.AssemblyLinearVelocity.Y, knock.Z)
+	local now = time()
+	local from = root:GetAttribute("KnockFrom") or 0
+	if now < from or now >= (root:GetAttribute("KnockUntil") or 0) then return end
+	local strength = math.clamp((now - from) / Config.Push.RampUp, 0.1, 1)
+	local knock = (root:GetAttribute("KnockVelocity") or Vector3.zero) * strength
+	local height = root.AssemblyLinearVelocity.Y
+	if root:GetAttribute("KnockLifted") == false then
+		root:SetAttribute("KnockLifted", true)
+		height = Config.Push.Lift
+	end
+	root.AssemblyLinearVelocity = Vector3.new(knock.X, height, knock.Z)
 end
 
 function group.SimulatePlayer(player: Player, _humanoid: Humanoid, root: BasePart, context: Instance, _deltaTime: number)

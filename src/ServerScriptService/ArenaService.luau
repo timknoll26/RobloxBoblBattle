@@ -52,6 +52,20 @@ function ArenaService.build()
 	for index = 1, Config.Arena.SmallCount do
 		island("Insel" .. index, ArenaService.smallIslandCenter(index), Config.Arena.SmallDiameter, GRASS_SMALL, folder)
 	end
+	-- Blaue Flaeche weit unten, nur als Hintergrund. Abgestuerzte sind lange vorher raus.
+	local background = Instance.new("Part")
+	background.Name = "Hintergrund"
+	background.Size = Vector3.new(1500, 1, 1500)
+	background.Position = Vector3.new(0, -150, 0)
+	background.Color = Color3.fromRGB(45, 120, 190)
+	background.Material = Enum.Material.SmoothPlastic
+	background.Anchored = true
+	background.CanCollide = false
+	background.CanTouch = false
+	background.CanQuery = false
+	background.CastShadow = false
+	background.Parent = folder
+
 	folder.Parent = Workspace
 end
 
