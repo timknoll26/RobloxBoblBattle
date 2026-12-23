@@ -66,7 +66,8 @@ return {
 	Camera = { -- Ego-Sicht
 		FieldOfView = 75,
 		MouseSpeed = 0.33, -- von Tim eingestellt; 1 waere das normale Roblox-Tempo
-		SprintFieldOfView = 84, -- weiterer Blick beim Sprinten und Rutschen
+		SprintFieldOfView = 84, -- weiterer Blick beim Sprinten
+		SlideFieldOfView = 93, -- und noch etwas weiter beim Rutschen
 		EyeHeight = 1.5, -- ueber der Mitte der Figur; von hier fliegen auch die Pfeile los
 	},
 
@@ -139,6 +140,59 @@ return {
 		OutTime = 3.5, -- so lange steht da, warum man raus ist
 		FeedTime = 6, -- so lange bleibt eine Meldung stehen, wer wen erwischt hat
 	},
+
+	Feel = {
+		Shake = true, -- Wippen und Wackeln der Kamera; aus, wem davon schwindelig wird
+		Bob = 0.07, -- Wippen beim Laufen
+		BobSpeed = 11,
+		LandDip = 0.7, -- so tief federt man nach einem hohen Sprung
+		ShotKick = 0.18, -- Ruck nach hinten beim Schiessen
+		SlideTilt = 3.5, -- Grad, um die sich das Bild beim Rutschen neigt
+		KillerTime = 1.8, -- so lange sieht man nach dem Ausscheiden, wer es war
+		WhizDistance = 9, -- so nah muss ein Pfeil vorbeifliegen, damit man ihn hoert
+	},
+
+	Special = { -- Ansagen fuer besondere Treffer
+		LongShot = 90, -- ab dieser Entfernung
+		AirHeight = 5, -- so hoch muss der Gegner in der Luft sein
+	},
+
+	Wind = { -- Spuren beim Rutschen
+		Count = 26,
+		Length = 3.5,
+		InnerRadius = 2.5,
+		OuterRadius = 7,
+		Depth = 16,
+		Speed = 1.1,
+		Opacity = 0.3, -- ganz leicht
+		FlySpeed = 45, -- auch beim Hochfliegen vom Sprungfeld
+	},
+
+	Sounds = { -- Klaenge von Pro Sound Effects aus dem Roblox Creator Store
+		Draw = { Id = 9125405388, Volume = 0.35, Range = 60 },
+		Shot = { Id = 9126283592, Volume = 0.8, Range = 180 },
+		Whiz = { Id = 9120718279, Volume = 0.8, Pitch = 1.3, Range = 60 },
+		Impact = { Id = 9120951616, Volume = 0.7, Pitch = 1.4, Range = 120 },
+		Hit = { Id = 9126073026, Volume = 0.9 },
+		Pop = { Id = 9113263649, Volume = 0.8, Range = 250 },
+		Push = { Id = 9120728815, Volume = 0.6, Range = 90 },
+		Reload = { Id = 9125407481, Volume = 0.35, Pitch = 1.2, Range = 60 },
+		Pad = { Id = 9113854528, Volume = 0.7, Range = 120 },
+		Slide = { Id = 9114658419, Volume = 0.35, Range = 80, Loop = true },
+		Wind = { Id = 9120698415, Volume = 0.35, Loop = true },
+		Crumble = { Id = 9125884515, Volume = 0.9, Range = 300 },
+		Target = { Id = 9126073318, Volume = 0.7, Range = 250 },
+		Tick = { Id = 9126073001, Volume = 0.35, Pitch = 0.7 },
+		Go = { Id = 9126073001, Volume = 0.6, Pitch = 1.4 },
+		Horn = { Id = 9113467357, Volume = 0.45 },
+	} :: { [string]: { Id: number, Volume: number, Pitch: number?, Range: number?, Loop: boolean? } },
+
+	Music = { -- freigegebene Stuecke aus dem Roblox Creator Store
+		Lobby = { Id = 9047837288, Volume = 0.25 },
+		Fight = { Id = 9047876673, Volume = 0.13 },
+		Overtime = { Id = 1837560230, Volume = 0.25 },
+		Victory = { Id = 1836473398, Volume = 0.45, Loop = false },
+	} :: { [string]: { Id: number, Volume: number, Loop: boolean? } },
 
 	LuckyColor = Color3.fromRGB(255, 225, 80), -- Glueckspfeil
 

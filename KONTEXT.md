@@ -15,7 +15,7 @@ Stand: 23.12.2026. Diese Datei ist für Tim und für Claude Code.
 - **Offene Fragen** entscheidet Claude so, dass es mehr Spaß macht und etwas Zufall hineinkommt (Tims Auftrag). Die bisherigen Entscheidungen stehen in `ERLEDIGT.md`.
 - **Tims Urteil zur Ego-Sicht:** Spannen und Pfeiltempo sind gut. Die Maus war viel zu schnell, weil die Bremse bis 23.12.2026 nie wirkte. Jetzt steht sie auf 0,33, das fand Tim gut.
 - **Neu festgelegt (Tim, 23.12.2026):** erst ein einfacher Modus ohne Verschmelzen, keine Bots, nur PC.
-- **Nächster Schritt:** Tim testet Paket 1. Paket 2 (`TODO.md`) erst nach seinem Okay.
+- **Nächster Schritt:** Tim testet Paket 1 und 2. Paket 3 ist in Arbeit.
 - **Alter Stand:** Der Code mit der Sicht von oben liegt in Git unter `etappe-1`.
 
 ## So steigst du wieder ein
@@ -86,7 +86,10 @@ StarterPlayerScripts/
   Camera              Ego-Sicht, für Ausgeschiedene die Sicht von oben
   WeaponView          der eigene Bogen im Bild
   Hud                 Fadenkreuz, Texte, Hinweis auf Schubser
-  Effects             Umrisse, Ringe, Pfeilspur
+  Effects             Umrisse, Ringe, Pfeilspur, Zerplatzen, Haltung der Gegner
+  Audio               Baustein für Töne und Musik
+  Sounds              hört auf das Spiel und spielt den passenden Ton
+  Wind                leichte Windspuren beim Rutschen
 ```
 
 Zustände wie Munition oder Abklingzeiten stehen als Attribute am `HumanoidRootPart`, die der Bewegung (Sprint, Rutschen) am `Humanoid`.
@@ -98,6 +101,8 @@ Zustände wie Munition oder Abklingzeiten stehen als Attribute am `HumanoidRootP
 - **Ein Schubs darf nicht sofort wirken.** Sonst ruckt das Opfer etwa 10 Studs auf einmal. Mit 0,15 Sekunden Verzögerung und weichem Anlauf gab es im Test keinen Ruck mehr.
 - **Geschosse** werden aus Startpunkt, Richtung, Tempo, Schwerkraft und Abschusszeit berechnet. So sind sie überall gleich. Treffer entscheidet nur der Server.
 - **Pfeile starten am Auge,** nicht am Bogen. So fliegen sie genau durch das Fadenkreuz.
+- **Figuren haben neue Gelenke** (`AnimationConstraint`). `Transform` zu setzen wirkt nicht, auch die alte Rutschhaltung hat deshalb nie gewirkt. Für Haltungen `IKControl` benutzen.
+- **Töne:** Roblox legt das Ohr selbst an die Kamera. Ein eigener `AudioListener` dazu macht alles doppelt. Schritte, Sprung und Landung spielt Roblox von allein.
 - **Maustempo:** `Vector2Scale` am `MouseBinding` zu ändern wirkt nicht. Gemessen mit Tims Maus: immer 0,5 Grad je Pixel, egal welcher Wert. Darum bremst `Camera` die fertige Drehung (`slowDown`). Simulierte Mausbewegung liefert keine Pixel, das Tempo muss also Tim prüfen.
 - **Höchstens 1024 Bytes Attribute je Objekt.** Sonst kommt „Attribute total payload exceeds 1024 bytes". Für neue Waffen also auf den Platz achten.
 - **Nach dem Erscheinen steht man 0,6 Sekunden fest.** Sonst läuft die Figur bei Verzögerung in die alte Blickrichtung und fällt von der Startinsel.

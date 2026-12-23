@@ -1,6 +1,6 @@
 # ToDo: Vom Prototyp zum Spiel
 
-Stand: 23.12.2026. **Paket 1 ist gebaut und wartet auf Tims Test.** Mit Paket 2 geht es erst nach seinem Okay los.
+Stand: 23.12.2026. **Paket 1 und 2 sind gebaut und warten auf Tims Test.** Paket 3 ist in Arbeit.
 
 Fertige Schritte und Testergebnisse stehen in `ERLEDIGT.md`. Wo diese Datei dem `SPIELPLAN.md` widerspricht, gilt diese Datei.
 
@@ -43,17 +43,19 @@ Claudes Vorschlag steht jeweils dahinter. Ohne andere Antwort wird er gebaut.
 
 **Fertig, wenn:** Tim mit zwei oder drei Freunden 20 Minuten ohne Störung spielt und jemand „noch eine Runde" sagt. **Erst dann lohnen sich Skins und Ranglisten.**
 
-## Paket 2: Es fühlt sich gut an
+## Paket 2: Es fühlt sich gut an (gebaut)
 
-- [ ] **Treffer spüren:** kurzes Zeichen am Fadenkreuz, kräftiger Ton, Figur zerplatzt in ihrer Farbe.
-- [ ] **Töne:** Sehne spannen, Schuss, Pfeil fliegt vorbei, Einschlag, Schritte, Sprung, Rutschen, Sprungfeld, Sturz. Schritte und Schüsse hört man aus der richtigen Richtung.
-- [ ] Musik in der Pause, im Kampf leise. In der letzten Minute wird sie schneller.
-- [ ] **Rutschgefühl (Tims Idee):** ganz leichte Windspuren im Bild und das Sichtfeld (FOV) leicht herauszoomen. Bisher gilt beim Rutschen dasselbe Sichtfeld wie beim Sprint (84 statt 75). Eigene Beine im Bild möchte Tim nicht.
-- [ ] Leichtes Wippen beim Laufen, kleiner Ruck beim Landen und Schießen. Abschaltbar, weil manchen davon schwindelig wird.
-- [ ] Bogen schwingt beim Umsehen leicht nach, Nachladen ist als Bewegung zu sehen.
-- [ ] Gegner bewegen sich sichtbar passend: laufen, springen, rutschen, spannen.
-- [ ] Ansagen für besondere Momente: Doppeltreffer, weiter Schuss, Treffer in der Luft, Serie.
-- [ ] Nach dem Ausscheiden kurz zeigen, wer es war und woher der Schuss kam.
+- [x] **Treffer spüren:** kurzes Zeichen am Fadenkreuz, kräftiger Ton, Figur zerplatzt in ihrer Farbe.
+- [x] **Töne:** Sehne spannen, Schuss, Pfeil fliegt vorbei, Einschlag, Schritte, Sprung, Rutschen, Sprungfeld, Sturz. Schritte und Schüsse hört man aus der richtigen Richtung.
+- [x] Musik in der Pause, im Kampf leise. In der Verlängerung kommt ein schnelleres Stück.
+- [x] **Rutschgefühl (Tims Idee):** ganz leichte Windspuren im Bild und das Sichtfeld (FOV) leicht herauszoomen. Normal 75, Sprint 84, Rutschen 93. Eigene Beine im Bild möchte Tim nicht.
+- [x] Leichtes Wippen beim Laufen, kleiner Ruck beim Landen und Schießen. Abschaltbar über `Config.Feel.Shake`, der Knopf dafür kommt mit den Einstellungen.
+- [x] Bogen schwingt beim Umsehen leicht nach, Nachladen ist als Bewegung zu sehen.
+- [x] Gegner bewegen sich sichtbar passend: laufen, springen, rutschen, spannen.
+- [x] Ansagen für besondere Momente: Doppeltreffer, weiter Schuss, Treffer in der Luft, Serie.
+- [x] Nach dem Ausscheiden kurz zeigen, wer es war und woher der Schuss kam.
+
+**Testergebnis:** Zwei automatische Spieler haben sich mit echten Pfeilen beschossen. Treffer, Trefferzeichen, Countdown, Blick zum Schützen und die Töne lösten richtig aus, ohne neue Fehler. Rutschen allein mit Tasten geprüft. **Nicht geprüft:** wie die Töne klingen und ob die Lautstärken zueinander passen (Claude kann nicht hören), die Ansagen für besondere Treffer, die Rutschhaltung bei Gegnern im echten Spiel und alles mit 100 ms Verzögerung.
 
 ## Paket 3: Es sieht richtig gut aus
 
@@ -119,6 +121,8 @@ Regel: **Alles Freigespielte ändert nur das Aussehen.** Neue Spieler haben dies
 
 ## Das kann Tim jetzt schon testen
 
+- [ ] Klingen die Töne gut, und ist etwas zu laut oder zu leise? Alle Werte stehen in `Config.Sounds` und `Config.Music`.
+- [ ] Ist das Wippen und Federn der Kamera angenehm oder zu viel?
 - [x] Maustempo: 0,33, aus Tims Bereich zwischen 0,27 und 0,40.
 - [ ] Sind 7 Runden, 2 Punkte fürs Erwischen und 3 fürs Überleben passend?
 - [ ] Kommt die Verlängerung nach 60 Sekunden zur richtigen Zeit?

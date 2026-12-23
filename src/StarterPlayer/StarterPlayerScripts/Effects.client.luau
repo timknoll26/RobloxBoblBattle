@@ -68,6 +68,56 @@ local function ensureOutline(player: Player, character: Model)
 	outline.Parent = character
 end
 
+-- Haltung der anderen Figuren. IKControl zieht ein Koerperteil zu einem Zielpunkt an der Figur.
+-- (Joint.Transform wirkt bei den neuen Gelenken von Roblox nicht mehr.)
+local BOW_HAND = CFrame.new(-0.1, 0.3, -1.85)
+local SLIDE_HIPS = CFrame.new(0, -1.4, 0) * CFrame.Angles(math.rad(65), 0, 0)
+type Pose = { Pull: IKControl, PullTarget: Attachment, Slide: IKControl }
+local poses: { [Model]: Pose } = {}
+
+local function control(character: Model, name: string, chain: string, tip: string, goal: CFrame): (IKControl?, Attachment?)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local first, last = character:FindFirstChild(chain), character:FindFirstChild(tip)
+	if root == nil or humanoid == nil or first == nil or last == nil then return nil, nil end
+	local target = Instance.new("Attachment")
+	target.Name = name
+	target.CFrame = goal
+	target.Parent = root
+	local ik = Instance.new("IKControl")
+	ik.Name = name
+	ik.Type = if name == "Rutschen" then Enum.IKControlType.Transform else Enum.IKControlType.Position
+	ik.ChainRoot = first
+	ik.EndEffector = last
+	ik.Target = target
+	ik.SmoothTime = 0.05
+	ik.Enabled = name == "Halten"
+	ik.Parent = humanoid
+	return ik, target
+end
+
+local function updatePose(character: Model, root: BasePart, humanoid: Humanoid)
+	local pose = poses[character]
+	if pose == nil then
+		if not (character:FindFirstChild("LeftHand") and character:FindFirstChild("RightHand") and character:FindFirstChild("LowerTorso")) then return end
+		control(character, "Halten", "LeftUpperArm", "LeftHand", BOW_HAND)
+		local pull, pullTarget = control(character, "Ziehen", "RightUpperArm", "RightHand", BOW_HAND)
+		local slide = control(character, "Rutschen", "LowerTorso", "LowerTorso", SLIDE_HIPS)
+		if pull == nil or pullTarget == nil or slide == nil then return end
+		pose = { Pull = pull, PullTarget = pullTarget, Slide = slide }
+		for other in poses do
+			if other.Parent == nil then
+				poses[other] = nil
+			end
+		end
+		poses[character] = pose
+	end
+	local draw = Bogen.draw(root, time())
+	pose.Pull.Enabled = draw > 0
+	pose.PullTarget.CFrame = CFrame.new(0.15, 0.4, -1.5 + 1.1 * draw)
+	pose.Slide.Enabled = (humanoid:GetAttribute("SlideSpeed") or 0) > 0
+end
+
 local function updatePlayer(player: Player)
 	if player:GetAttribute("Color") == nil then return end
 	local look = getLook(player)
@@ -82,6 +132,10 @@ local function updatePlayer(player: Player)
 	local isMe = player == Players.LocalPlayer
 	if not isMe then
 		ensureOutline(player, character)
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			updatePose(character, root, humanoid)
+		end
 	end
 	local ground = if isMe then nil else Ground.cast(root.Position, Vector3.yAxis * -40)
 	look.Ring.Visible = ground ~= nil
@@ -116,20 +170,6 @@ local function updatePlayer(player: Player)
 		end
 	end
 end
-
--- Wer rutscht, liegt flach nach hinten gelehnt. Muss nach der Animation passieren.
-local SLIDE_POSE = CFrame.new(0, -0.3, 0) * CFrame.Angles(math.rad(65), 0, 0)
-RunService.PreSimulation:Connect(function()
-	for _, player in Players:GetPlayers() do
-		local character = player.Character
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		local hips = character and character:FindFirstChild("LowerTorso")
-		local joint = hips and hips:FindFirstChild("Root")
-		if humanoid and joint and (humanoid:GetAttribute("SlideSpeed") or 0) > 0 then
-			(joint :: any).Transform = SLIDE_POSE * (joint :: any).Transform
-		end
-	end
-end)
 
 local projectiles = workspace:WaitForChild("Projectiles")
 
@@ -212,6 +252,23 @@ outEvent.OnClientEvent:Connect(function(position: Vector3, color: Color3?, _reas
 	emitter.SpreadAngle = Vector2.new(180, 180)
 	emitter.Parent = holder
 	holder.Parent = workspace
-	emitter:Emit(40)
+	emitter:Emit(60)
 	Debris:AddItem(holder, 1.5)
+	-- Dazu ein paar Wuerfel, die herumfliegen
+	for _ = 1, 9 do
+		local cube = Instance.new("Part")
+		cube.Name = "Wuerfel"
+		cube.Size = Vector3.one * (0.5 + math.random() * 0.6)
+		cube.Color = color or Color3.new(1, 1, 1)
+		cube.Material = Enum.Material.SmoothPlastic
+		cube.CanTouch = false
+		cube.CanQuery = false
+		cube.CanCollide = false
+		cube.CFrame = CFrame.new(position + Vector3.new(math.random() - 0.5, math.random() * 2, math.random() - 0.5) * 2)
+		cube.AssemblyLinearVelocity = Vector3.new(math.random(-22, 22), math.random(25, 50), math.random(-22, 22))
+		cube.AssemblyAngularVelocity = Vector3.new(math.random(-15, 15), math.random(-15, 15), math.random(-15, 15))
+		cube.Parent = workspace
+		TweenService:Create(cube, TweenInfo.new(1.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = Vector3.one * 0.05 }):Play()
+		Debris:AddItem(cube, 1.3)
+	end
 end)

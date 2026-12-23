@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Config)
 local Aim = require(ReplicatedStorage.Simulation.Aim)
+local Ground = require(ReplicatedStorage.Simulation.Ground)
 local ArenaService = require(script.Parent.ArenaService)
 local LobbyService = require(script.Parent.LobbyService)
 local PodiumService = require(script.Parent.PodiumService)
@@ -20,6 +21,7 @@ local outEvent: RemoteEvent
 local alive: { [Player]: boolean } = {}
 local outAt: { [Player]: number } = {} -- in welchem Schritt jemand raus war
 local step = 0
+local streaks: { [Player]: number } = {} -- wie viele jemand in dieser Runde erwischt hat
 local scoring = false -- im Stechen und nach dem Rundenende gibt es keine Punkte
 
 local function setState(phase: string, message: string, endsAt: number?)
@@ -71,6 +73,17 @@ local function toLobby(player: Player, resting: boolean)
 	player:SetAttribute("InLobby", true) -- die Figur dort laedt LobbyService
 end
 
+-- Was war an diesem Treffer besonders? Nur fuer die Ansage beim Schuetzen.
+local function describe(killer: Player, root: BasePart, reason: string): { [string]: any }
+	streaks[killer] = (streaks[killer] or 0) + 1
+	local from = killer.Character and killer.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return {
+		Streak = streaks[killer],
+		Distance = if from and reason == "Pfeil" then (from.Position - root.Position).Magnitude else 0,
+		Air = reason == "Pfeil" and Ground.cast(root.Position, Vector3.yAxis * -(3 + Config.Special.AirHeight)) == nil,
+	}
+end
+
 -- Nach jedem Schritt: Wer getroffen wurde oder abgestuerzt ist, ist raus.
 -- Alle Ausfaelle eines Schritts zaehlen gleichzeitig.
 local function checkOut()
@@ -101,12 +114,16 @@ local function checkOut()
 				end
 				local killer = Players:GetPlayerByUserId(by)
 				local points = 0
+				local special = nil
+				if killer and killer ~= player then
+					special = describe(killer, root, reason)
+				end
 				if scoring and killer and killer ~= player then
 					points = Config.Points.Kill
 					stat(killer, "Punkte").Value += points
 					stat(killer, "Erwischt").Value += 1
 				end
-				outEvent:FireAllClients(root.Position, player:GetAttribute("Color"), reason, player.UserId, by, root:GetAttribute("OutFrom"), points)
+				outEvent:FireAllClients(root.Position, player:GetAttribute("Color"), reason, player.UserId, by, root:GetAttribute("OutFrom"), points, special)
 			end
 			SpawnService.remove(player)
 		end
@@ -176,6 +193,7 @@ end
 local function playRound(players: { Player }, title: string, duel: boolean): Player?
 	alive = {}
 	outAt = {}
+	streaks = {}
 	setState("Start", title)
 	for _, player in players do
 		player:SetAttribute("InLobby", false)

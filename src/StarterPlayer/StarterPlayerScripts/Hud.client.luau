@@ -65,6 +65,36 @@ for _, spec in { { 0, 0, 4, 4 }, { 0, -10, 2, 8 }, { 0, 10, 2, 8 }, { -10, 0, 8,
 	table.insert(strokes, line)
 end
 
+-- Trefferzeichen: ein Kreuz, das kurz aufspringt
+local hitMarker = Instance.new("Frame")
+hitMarker.Name = "HitMarker"
+hitMarker.AnchorPoint = Vector2.new(0.5, 0.5)
+hitMarker.Position = UDim2.fromScale(0.5, 0.5)
+hitMarker.Size = UDim2.fromOffset(60, 60)
+hitMarker.BackgroundTransparency = 1
+hitMarker.Visible = false
+local hitLines: { Frame } = {}
+for index = 0, 3 do
+	local line = Instance.new("Frame")
+	line.AnchorPoint = Vector2.new(0.5, 0.5)
+	line.Size = UDim2.fromOffset(16, 4)
+	line.Rotation = 45 + index * 90
+	line.BackgroundColor3 = Color3.fromRGB(255, 70, 60)
+	line.BorderSizePixel = 0
+	line.Parent = hitMarker
+	hitLines[index + 1] = line
+end
+hitMarker.Parent = gui
+local hitAt = -math.huge
+
+-- Grosse Ansage: Countdown und besondere Treffer
+local shout = label("Shout", UDim2.fromScale(0.5, 0.2), Vector2.new(0.5, 0.5), 60)
+shout.TextColor3 = FULL_COLOR
+local shoutScale = Instance.new("UIScale")
+shoutScale.Parent = shout
+local shoutAt = -math.huge
+local shoutTime = 1.6
+
 -- Roter Balken rund um die Bildmitte, auf der Seite, von der ein Schubs kam.
 local pushHint = Instance.new("Frame")
 pushHint.Name = "PushHint"
@@ -256,18 +286,92 @@ local noticeEvent = ReplicatedStorage:WaitForChild("Notice") :: RemoteEvent
 noticeEvent.OnClientEvent:Connect(show)
 
 local outEvent = ReplicatedStorage:WaitForChild("PlayerOut") :: RemoteEvent
-outEvent.OnClientEvent:Connect(function(_position, _color, reason: string, victimId: number, byId: number, from: Vector3?, points: number)
+local function announce(text: string)
+	shout.Text = text
+	shoutAt = time()
+end
+
+local STREAKS = { [2] = "Doppeltreffer!", [3] = "Dreifachtreffer!", [4] = "Unaufhaltsam!" }
+local function announceSpecial(special: { [string]: any })
+	local words = {}
+	if special.Streak >= 2 then
+		table.insert(words, STREAKS[math.min(special.Streak, 4)])
+	end
+	if special.Air then
+		table.insert(words, "Aus der Luft geholt!")
+	end
+	if special.Distance >= Config.Special.LongShot then
+		table.insert(words, "Weitschuss!")
+	end
+	if #words > 0 then
+		announce(table.concat(words, " "))
+	end
+end
+
+local function updateHit()
+	local age = time() - hitAt
+	hitMarker.Visible = age < 0.35
+	if hitMarker.Visible then
+		local distance = 12 + 14 * math.min(1, age / 0.12)
+		for index, line in hitLines do
+			local angle = math.rad(45 + (index - 1) * 90)
+			line.Position = UDim2.new(0.5, math.cos(angle) * distance, 0.5, math.sin(angle) * distance)
+			line.BackgroundTransparency = math.clamp((age - 0.15) / 0.2, 0, 1)
+		end
+	end
+end
+
+local lastCount = 0
+local wasStart = false
+local function updateShout(phase: string)
+	local endsAt = state:GetAttribute("EndsAt") or 0
+	local playing = not player:GetAttribute("InLobby") and player.Character ~= nil
+	if phase == "Start" and endsAt > 0 and playing then
+		wasStart = true
+		local count = math.ceil(endsAt - time())
+		if count ~= lastCount and count >= 1 then
+			lastCount = count
+			announce(tostring(count))
+		end
+	elseif wasStart then
+		wasStart = false
+		lastCount = 0
+		if phase == "Kampf" and playing then
+			announce("Los!")
+		end
+	end
+	local age = time() - shoutAt
+	shout.Visible = age < shoutTime
+	if shout.Visible then
+		shoutScale.Scale = 1 + 0.6 * (1 - math.min(1, age / 0.15))
+		local fade = math.clamp((age - shoutTime + 0.4) / 0.4, 0, 1)
+		shout.TextTransparency = fade
+		local edge = shout:FindFirstChildOfClass("UIStroke")
+		if edge then
+			edge.Transparency = fade
+		end
+	end
+end
+
+outEvent.OnClientEvent:Connect(function(_position, _color, reason: string, victimId: number, byId: number, from: Vector3?, points: number, special)
 	local victim = Players:GetPlayerByUserId(victimId)
 	local by = Players:GetPlayerByUserId(byId)
 	if victim then
 		addFeed(feedText(reason, victim, by))
 		if by == player and victim ~= player then
 			show(victim.DisplayName .. " erwischt!" .. (if points > 0 then " +" .. points else ""))
+			hitAt = time()
+			if special then
+				announceSpecial(special)
+			end
 		end
 	end
 	if victimId ~= player.UserId then return end
 	if reason == "Pfeil" then
 		info.Text = "Getroffen" .. (if by then " von " .. by.DisplayName else "") .. "!"
+		if special and special.Distance > 0 then
+			info.Text ..= " Aus " .. math.round(special.Distance) .. " Metern!"
+		end
 		if from and from:Dot(lastLook) < -0.3 then
 			info.Text ..= " Von hinten!"
 		end
@@ -345,6 +449,8 @@ RunService.RenderStepped:Connect(function()
 	updateCrosshair(root)
 	reloadBar.Visible = root ~= nil and (root:GetAttribute("ReloadFrom") or 0) > 0
 	updatePushHint(root)
+	updateHit()
+	updateShout(state:GetAttribute("Phase") or "")
 	info.Visible = time() < infoUntil
 	local phase = state:GetAttribute("Phase")
 	local inLobby = player:GetAttribute("InLobby") == true

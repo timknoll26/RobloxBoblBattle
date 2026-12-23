@@ -83,7 +83,22 @@ local function fade(since: number, duration: number): number
 	return 1 - math.clamp(since / duration, 0, 1)
 end
 
-RunService:BindToRenderStep("WeaponView", Enum.RenderPriority.Camera.Value + 3, function()
+local lastLook = Vector3.zAxis
+local swayX, swayY = 0, 0
+local fallSway = 0
+
+-- Der Bogen haengt beim Umsehen und Fallen leicht nach.
+local function sway(camera: Camera, root: BasePart, deltaTime: number): CFrame
+	local moved = camera.CFrame:VectorToObjectSpace(lastLook)
+	lastLook = camera.CFrame.LookVector
+	local follow = math.min(1, deltaTime * 10)
+	swayX += (math.clamp(moved.X * 2.5, -0.25, 0.25) - swayX) * follow
+	swayY += (math.clamp(moved.Y * 2.5, -0.2, 0.2) - swayY) * follow
+	fallSway += (math.clamp(-root.AssemblyLinearVelocity.Y / 60, -1, 1) * 0.12 - fallSway) * follow
+	return CFrame.new(swayX, swayY + fallSway, 0) * CFrame.Angles(0, -swayX * 0.6, -swayX * 0.8)
+end
+
+RunService:BindToRenderStep("WeaponView", Enum.RenderPriority.Camera.Value + 3, function(deltaTime: number)
 	local camera = workspace.CurrentCamera
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -115,7 +130,7 @@ RunService:BindToRenderStep("WeaponView", Enum.RenderPriority.Camera.Value + 3, 
 	local bob = CFrame.new(math.sin(now * 9) * 0.05 * walking, -math.abs(math.cos(now * 9)) * 0.05 * walking, 0)
 
 	bend(Bogen.draw(root, now))
-	local grip = camera.CFrame * bob * CFrame.new(0, -0.9 * lower, 0) * HOLD * CFrame.Angles(math.rad(-25) * lower, 0, 0) * CFrame.new(-0.3 * push, 0, 0.35 * kick - 0.9 * push) * CFrame.Angles(math.rad(8) * kick, 0, 0)
+	local grip = camera.CFrame * sway(camera, root, deltaTime) * bob * CFrame.new(0, -0.9 * lower, 0) * HOLD * CFrame.Angles(math.rad(-25) * lower, 0, 0) * CFrame.new(-0.3 * push, 0, 0.35 * kick - 0.9 * push) * CFrame.Angles(math.rad(8) * kick, 0, 0)
 	for part, offset in offsets do
 		part.CFrame = grip * offset
 	end
