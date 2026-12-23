@@ -13,7 +13,7 @@ Stand: 23.12.2026. Diese Datei ist für Tim und für Claude Code.
 - **Entschieden:** Alle spielen in der Ego-Sicht, ein Treffer genügt erst einmal, nachladbare Waffen behält man, der Vorrat ist unbegrenzt.
 - **Schritt 1 bis 4 und das Movement sind gebaut** und mit automatischen Spielern getestet.
 - **Offene Fragen** entscheidet Claude so, dass es mehr Spaß macht und etwas Zufall hineinkommt (Tims Auftrag). Die Liste steht in `TODO.md`.
-- **Tims Urteil zur Ego-Sicht:** Spannen und Pfeiltempo sind gut. Die Maus war bei 40 % noch viel zu schnell und steht jetzt auf 12 %. Dazu kurz nachfragen.
+- **Tims Urteil zur Ego-Sicht:** Spannen und Pfeiltempo sind gut. Die Maus war viel zu schnell, weil die Bremse bis 23.12.2026 nie wirkte. Jetzt wirkt sie. Im Studio stellt man das Tempo mit J und K ein. Tims Wert dann in `Config` eintragen und die Testhilfe aus `Camera` entfernen.
 - **Nächster Schritt:** Tim testet, die Liste steht oben in `TODO.md`. Danach kommt Etappe 2 (Gegenstände und Verschmelzen).
 - **Alter Stand:** Der Code mit der Sicht von oben liegt in Git unter `etappe-1`.
 
@@ -93,7 +93,7 @@ Zustände wie Munition oder Abklingzeiten stehen als Attribute am `HumanoidRootP
 - **Ein Schubs darf nicht sofort wirken.** Sonst ruckt das Opfer etwa 10 Studs auf einmal. Mit 0,15 Sekunden Verzögerung und weichem Anlauf gab es im Test keinen Ruck mehr.
 - **Geschosse** werden aus Startpunkt, Richtung, Tempo, Schwerkraft und Abschusszeit berechnet. So sind sie überall gleich. Treffer entscheidet nur der Server.
 - **Pfeile starten am Auge,** nicht am Bogen. So fliegen sie genau durch das Fadenkreuz.
-- **Maustempo:** `Vector2Scale` am `MouseBinding` ändern, nicht `Scale`. Dort trägt Roblox den Regler aus dem Menü ein.
+- **Maustempo:** `Vector2Scale` am `MouseBinding` zu ändern wirkt nicht. Gemessen mit Tims Maus: immer 0,5 Grad je Pixel, egal welcher Wert. Darum bremst `Camera` die fertige Drehung (`slowDown`). Simulierte Mausbewegung liefert keine Pixel, das Tempo muss also Tim prüfen.
 - **Höchstens 1024 Bytes Attribute je Objekt.** Sonst kommt „Attribute total payload exceeds 1024 bytes". Für neue Waffen also auf den Platz achten.
 - **Nach dem Erscheinen steht man 0,6 Sekunden fest.** Sonst läuft die Figur bei Verzögerung in die alte Blickrichtung und fällt von der Startinsel.
 - **Bewegliche Plattformen** sind verankert, ihr Ort hängt nur von `time()` ab. Der Client muss ihre Vorhersage selbst einschalten, das macht `Movers`.

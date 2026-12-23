@@ -4,7 +4,7 @@ Stand: 23.12.2026. **Schritt 1 bis 4 und das Movement sind gebaut und automatisc
 
 ## Das soll Tim testen
 
-- [ ] Maustempo: 40 % waren viel zu schnell, jetzt sind es 12 %.
+- [ ] Maustempo: 40 % und 12 % haben nie gewirkt, Tim spielte immer mit vollem Tempo. Jetzt wirken 12 %. Mit J und K im Studio einstellen, dann festen Wert eintragen und Testhilfe entfernen.
 - [ ] Mit echter Maus zielen. In den Tests drehte ein Skript den Blick.
 - [ ] Fühlen sich Sprint, Rutschen und die orangen Sprünge gut an?
 - [ ] Ist die Map groß genug, und sind 90 Sekunden pro Runde passend?

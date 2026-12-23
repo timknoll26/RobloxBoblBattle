@@ -32,23 +32,26 @@ local function overviewCFrame(viewport: Vector2): CFrame
 	return CFrame.lookAt(back * distance, Vector3.zero)
 end
 
--- Maus und Touchpad langsamer machen, Handy und Controller bleiben gleich.
-task.spawn(function()
-	local contexts = player:WaitForChild("InputContexts")
-	local rotation = contexts:WaitForChild("CameraContext"):WaitForChild("CameraRotationAction")
-	local mouse = rotation:WaitForChild("MouseBinding") :: InputBinding
-	local trackpad = rotation:WaitForChild("TrackpadBinding") :: InputBinding
-	local normal = mouse.Vector2Scale
-	local speed = Config.Camera.MouseSpeed
+-- Maus langsamer machen: Die Roblox-Kamera dreht mit vollem Tempo, wir uebernehmen davon nur einen Teil.
+-- Vector2Scale am MouseBinding zu aendern hat keine Wirkung (gemessen: immer 0,5 Grad je Pixel).
+local speed = Config.Camera.MouseSpeed
+local lastLook: Vector3? = nil
 
-	-- Nicht "Scale" nehmen: Dort traegt Roblox den Regler aus dem Einstellungsmenue ein.
-	-- Das Touchpad ist bei Roblox gut 100-mal so schnell wie die gebremste Maus, darum bekommt es denselben Wert.
-	local function apply()
-		mouse.Vector2Scale = normal * speed
-		trackpad.Vector2Scale = normal * speed
+local function slowDown(camera: Camera)
+	local look = camera.CFrame.LookVector
+	local before = lastLook
+	-- Handy und Controller bleiben gleich.
+	if before and UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse then
+		local oldYaw, newYaw = math.atan2(-before.X, -before.Z), math.atan2(-look.X, -look.Z)
+		local oldPitch, newPitch = math.asin(math.clamp(before.Y, -1, 1)), math.asin(math.clamp(look.Y, -1, 1))
+		local turn = (newYaw - oldYaw + math.pi) % (math.pi * 2) - math.pi -- kuerzester Weg
+		local yaw, pitch = oldYaw + turn * speed, oldPitch + (newPitch - oldPitch) * speed
+		camera.CFrame = CFrame.new(camera.CFrame.Position) * CFrame.fromOrientation(pitch, yaw, 0)
 	end
-	apply()
+	lastLook = camera.CFrame.LookVector
+end
 
+task.spawn(function()
 	-- Nur im Studio: Tempo mit J und K einstellen und messen, was wirklich ankommt.
 	if not RunService:IsStudio() then return end
 	local gui = Instance.new("ScreenGui")
@@ -72,7 +75,6 @@ task.spawn(function()
 		else
 			return
 		end
-		apply()
 		print(string.format("[Maus] Tempo jetzt %.5f", speed))
 	end)
 
@@ -90,7 +92,7 @@ task.spawn(function()
 		if os.clock() - since < 1 then return end
 		text.Text = string.format("Maus-Tempo %.5f  (J langsamer, K schneller)\n%.0f Pixel, %.0f Grad pro Sekunde", speed, pixels, degrees)
 		if degrees > 1 then
-			print(string.format("[Maus] Tempo %.5f: %.0f Pixel, %.0f Grad, %s, Regler %.2f, %s", speed, pixels, degrees, source, mouse.Scale, workspace.CurrentCamera.CameraType.Name))
+			print(string.format("[Maus] Tempo %.5f: %.0f Pixel, %.0f Grad, %s, %s", speed, pixels, degrees, source, workspace.CurrentCamera.CameraType.Name))
 		end
 		pixels, degrees, since = 0, 0, os.clock()
 	end)
@@ -110,6 +112,7 @@ local function startEgo(camera: Camera, root: BasePart, humanoid: Humanoid)
 	-- Die Roblox-Kamera uebernimmt ab hier diese Blickrichtung.
 	local eye = root.Position + Vector3.yAxis * Config.Camera.EyeHeight
 	camera.CFrame = CFrame.lookAlong(eye, root:GetAttribute("SpawnLook") :: Vector3)
+	lastLook = camera.CFrame.LookVector
 	player.CameraMode = Enum.CameraMode.LockFirstPerson
 	UserInputService.MouseIconEnabled = false
 end
@@ -134,6 +137,8 @@ RunService:BindToRenderStep("ArenaCamera", Enum.RenderPriority.Camera.Value + 1,
 	if root and humanoid and root:GetAttribute("SpawnLook") then
 		if root ~= shownRoot then
 			startEgo(camera, root, humanoid)
+		else
+			slowDown(camera)
 		end
 		local fast = humanoid:GetAttribute("Sprinting") or (humanoid:GetAttribute("SlideSpeed") or 0) > 0
 		local wanted = if fast then Config.Camera.SprintFieldOfView else Config.Camera.FieldOfView
