@@ -1,6 +1,6 @@
 --!strict
--- Baustein fuer alles, was geradeaus fliegt, auch nach oben oder unten.
--- Die Position wird immer aus Startpunkt, Richtung und Abschusszeit berechnet.
+-- Baustein fuer alles, was fliegt. Trifft Figuren und bleibt in Inseln stecken.
+-- Die Position wird immer aus Startpunkt, Richtung, Tempo und Abschusszeit berechnet.
 -- Dadurch sehen Server und alle Clients dasselbe Geschoss am selben Ort.
 
 local Players = game:GetService("Players")
@@ -15,7 +15,9 @@ local Projectile = {}
 
 export type Spec = {
 	Speed: number,
-	Range: number,
+	Gravity: number,
+	Lifetime: number,
+	StickTime: number,
 	HitRadius: number,
 	Size: Vector3,
 }
@@ -40,7 +42,10 @@ function Projectile.fire(owner: Player, origin: Vector3, direction: Vector3, spe
 	part:SetAttribute("Direction", direction)
 	part:SetAttribute("FiredAt", time())
 	part:SetAttribute("Speed", spec.Speed)
-	part:SetAttribute("Range", spec.Range)
+	part:SetAttribute("Gravity", spec.Gravity)
+	part:SetAttribute("Lifetime", spec.Lifetime)
+	part:SetAttribute("StickTime", spec.StickTime)
+	part:SetAttribute("StuckAt", 0) -- 0 = fliegt noch
 	part:SetAttribute("HitRadius", spec.HitRadius)
 	part:SetAttribute("Removed", false)
 	part.Parent = folder
@@ -67,18 +72,46 @@ local function hitDistance(root: BasePart, humanoid: Humanoid, from: Vector3, to
 	return along * path.Magnitude
 end
 
+-- Wo ist die Spitze nach t Sekunden, und wohin zeigt sie?
+-- Das Ende startet am Auge, die Spitze ist eine Pfeillaenge weiter vorn.
+local function tipAt(part: BasePart, t: number): (Vector3, Vector3)
+	local velocity = (part:GetAttribute("Direction") :: Vector3) * (part:GetAttribute("Speed") :: number)
+	local fall = Vector3.yAxis * -(part:GetAttribute("Gravity") :: number)
+	local heading = (velocity + fall * t).Unit
+	return (part:GetAttribute("Origin") :: Vector3) + velocity * t + fall * (t * t / 2) + heading * part.Size.Z, heading
+end
+
+-- Trifft die Strecke eine Insel?
+local function hitGround(from: Vector3, to: Vector3): Vector3?
+	local arena = workspace:FindFirstChild("Arena")
+	if arena == nil then return nil end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { arena }
+	local result = workspace:Raycast(from, to - from, params)
+	return if result then result.Position else nil
+end
+
 local function simulateOne(part: BasePart, deltaTime: number)
-	local origin = part:GetAttribute("Origin") :: Vector3
-	local direction = part:GetAttribute("Direction") :: Vector3
-	if origin == nil or direction == nil then return end
-	local step = (part:GetAttribute("Speed") :: number) * deltaTime
-	local flown = math.max(0, (time() - (part:GetAttribute("FiredAt") :: number)) * (part:GetAttribute("Speed") :: number))
-	-- Das Ende startet am Auge, die Spitze ist eine Pfeillaenge weiter vorn.
-	local tip = flown + part.Size.Z
+	if part:GetAttribute("StickTime") == nil then return end -- noch nicht ganz geladen
+	local now = time()
+	local stuckAt = part:GetAttribute("StuckAt") :: number
+	if stuckAt > 0 then
+		if now >= stuckAt + (part:GetAttribute("StickTime") :: number) then
+			part:SetAttribute("Removed", true)
+		end
+		return
+	end
+
+	local age = math.max(0, now - (part:GetAttribute("FiredAt") :: number))
+	local to, heading = tipAt(part, age)
 	-- Am Anfang ab dem Auge pruefen, damit auch ganz nahe Gegner getroffen werden.
-	local from = origin + direction * (if flown < step * 1.5 then 0 else tip - step)
-	local to = origin + direction * tip
-	part.CFrame = CFrame.lookAlong(origin + direction * (tip - part.Size.Z / 2), direction)
+	local from = if age < deltaTime * 1.5 then part:GetAttribute("Origin") :: Vector3 else (tipAt(part, age - deltaTime))
+	local ground = hitGround(from, to)
+	if ground then
+		to = ground
+	end
+	part.CFrame = CFrame.lookAlong(to - heading * part.Size.Z / 2, heading)
 
 	-- Treffer entscheidet nur der Server.
 	if RunService:IsServer() then
@@ -98,14 +131,17 @@ local function simulateOne(part: BasePart, deltaTime: number)
 		end
 		if bestRoot then
 			bestRoot:SetAttribute("OutBy", ownerId)
-			bestRoot:SetAttribute("OutFrom", -direction)
+			bestRoot:SetAttribute("OutFrom", -heading)
 			bestRoot:SetAttribute("Out", "Pfeil")
 			part:SetAttribute("Removed", true)
 			return
 		end
 	end
 
-	if tip >= (part:GetAttribute("Range") :: number) then
+	if ground then
+		part.CFrame += heading * 0.7 -- ein Stueck einsinken
+		part:SetAttribute("StuckAt", now)
+	elseif age >= (part:GetAttribute("Lifetime") :: number) or to.Y < Config.Arena.KillY * 2 then
 		part:SetAttribute("Removed", true)
 	end
 end

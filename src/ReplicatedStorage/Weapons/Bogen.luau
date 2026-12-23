@@ -1,5 +1,5 @@
 --!strict
--- Bogen: schneller, gerader, toedlicher Pfeil.
+-- Bogen: toedlicher Pfeil. Je weiter gespannt, desto schneller und weiter fliegt er.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -9,19 +9,26 @@ local Projectile = require(ReplicatedStorage:WaitForChild("Simulation"):WaitForC
 local Bogen = {
 	Uses = Config.Bow.Uses,
 	Cooldown = Config.Bow.Cooldown,
+	DrawWalkSpeed = Config.Bow.DrawWalkSpeed,
 }
 
-local SPEC = {
-	Speed = Config.Bow.ArrowSpeed,
-	Range = Config.Bow.ArrowRange,
-	HitRadius = Config.Bow.HitRadius,
-	Size = Vector3.new(0.35, 0.35, 4),
-}
+-- Wie weit ist der Bogen gespannt? 0 = gar nicht, 1 = ganz. Auch fuer die Anzeige.
+function Bogen.draw(root: BasePart, now: number): number
+	local from = root:GetAttribute("DrawFrom") or 0
+	return if from > 0 then math.clamp((now - from) / Config.Bow.DrawTime, 0, 1) else 0
+end
 
-function Bogen.use(player: Player, root: BasePart, direction: Vector3)
-	-- Vom Auge aus, damit der Pfeil genau durch das Fadenkreuz fliegt.
+function Bogen.use(player: Player, root: BasePart, direction: Vector3, now: number)
+	-- Vom Auge aus, damit der Pfeil durch das Fadenkreuz startet.
 	local origin = root.Position + Vector3.yAxis * Config.Camera.EyeHeight
-	Projectile.fire(player, origin, direction, SPEC)
+	Projectile.fire(player, origin, direction, {
+		Speed = Config.Bow.MinSpeed + (Config.Bow.MaxSpeed - Config.Bow.MinSpeed) * Bogen.draw(root, now),
+		Gravity = Config.Bow.Gravity,
+		Lifetime = Config.Bow.Lifetime,
+		StickTime = Config.Bow.StickTime,
+		HitRadius = Config.Bow.HitRadius,
+		Size = Vector3.new(0.35, 0.35, 4),
+	})
 end
 
 return Bogen

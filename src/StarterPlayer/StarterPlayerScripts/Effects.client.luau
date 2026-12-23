@@ -9,6 +9,8 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
+local Bogen = require(ReplicatedStorage:WaitForChild("Weapons"):WaitForChild("Bogen"))
+
 local PUSH_SHOW_TIME = 0.25
 
 type Look = { Ring: CylinderHandleAdornment, Wave: CylinderHandleAdornment }
@@ -98,7 +100,9 @@ local function updatePlayer(player: Player)
 		local hidden = if not isMe and (root:GetAttribute("Ammo") or 0) > 0 then 0 else 1
 		for _, part in bow:GetChildren() do
 			if part:IsA("BasePart") then
-				part.LocalTransparencyModifier = hidden
+				-- Der Pfeil leuchtet erst beim Spannen auf: die Warnung fuer alle anderen.
+				local shown = if part.Name == "Pfeil" then Bogen.draw(root, time()) else 1
+				part.LocalTransparencyModifier = math.max(hidden, 1 - shown)
 			end
 		end
 	end

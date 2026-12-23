@@ -88,8 +88,9 @@ Zustände wie Munition oder Abklingzeiten stehen als Attribute am `HumanoidRootP
 - **Server Authority funktioniert.** Der Ausweichplan aus dem Spielplan wird bisher nicht gebraucht.
 - **`Player.ReplicationFocus` schaltet die Vorhersage der eigenen Figur ab.** Darum ist es nur gesetzt, solange jemand keine Figur hat.
 - **Ein Schubs darf nicht sofort wirken.** Sonst ruckt das Opfer etwa 10 Studs auf einmal. Mit 0,15 Sekunden Verzögerung und weichem Anlauf gab es im Test keinen Ruck mehr.
-- **Geschosse** werden aus Startpunkt, Richtung und Abschusszeit berechnet. So sind sie überall gleich. Treffer entscheidet nur der Server.
+- **Geschosse** werden aus Startpunkt, Richtung, Tempo, Schwerkraft und Abschusszeit berechnet. So sind sie überall gleich. Treffer entscheidet nur der Server.
 - **Pfeile starten am Auge,** nicht am Bogen. So fliegen sie genau durch das Fadenkreuz.
+- **Maustempo:** `Vector2Scale` am `MouseBinding` ändern, nicht `Scale`. Dort trägt Roblox den Regler aus dem Menü ein.
 - **In der Simulation verboten:** `Destroy()`, `task.wait()`, `math.random()`, `tick()`. Stattdessen Attribute und `time()`.
 - **Ist das Studio-Fenster minimiert,** bleiben Bildschirmfotos dunkel.
 - **Nicht gespeicherte Änderungen gehen verloren,** wenn Studio neu lädt. Das ist schon einmal passiert, also früh speichern.
@@ -97,7 +98,6 @@ Zustände wie Munition oder Abklingzeiten stehen als Attribute am `HumanoidRootP
 
 ## Was für Schritt 2 noch umgebaut werden muss
 
-- `Projectile`: Pfeile fliegen noch durch Inseln und Hindernisse
 - `ArenaService`, `SpawnService`, `Effects`: gehen davon aus, dass jeder Boden auf Höhe 0 liegt
 - `Combat`: erlaubt Schießen nur über Höhe 0
 

@@ -71,6 +71,21 @@ local function addBow(character: Model, root: BasePart)
 		weld.Parent = part
 		part.Parent = bow
 	end
+	local arrow = Instance.new("Part")
+	arrow.Name = "Pfeil"
+	arrow.Size = Vector3.new(0.3, 0.3, 2.6)
+	arrow.Color = root.Parent and (Players:GetPlayerFromCharacter(character) :: any):GetAttribute("Color") or Color3.new(1, 1, 1)
+	arrow.Material = Enum.Material.Neon
+	arrow.Massless = true
+	arrow.CanCollide = false
+	arrow.CanTouch = false
+	arrow.CanQuery = false
+	arrow.CFrame = root.CFrame * CFrame.new(0, 0.5, -2.2)
+	local arrowWeld = Instance.new("WeldConstraint")
+	arrowWeld.Part0 = root
+	arrowWeld.Part1 = arrow
+	arrowWeld.Parent = arrow
+	arrow.Parent = bow
 	bow.Parent = character
 end
 
@@ -115,6 +130,7 @@ function SpawnService.spawn(player: Player, position: Vector3, ammo: number, att
 		AttackFrom = attackFrom,
 		UseHeld = false,
 		UseReadyAt = 0,
+		DrawFrom = 0,
 		PushHeld = false,
 		PushReadyAt = 0,
 		PushedAt = 0,

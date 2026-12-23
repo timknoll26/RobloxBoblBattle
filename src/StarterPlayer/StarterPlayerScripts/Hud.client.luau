@@ -7,6 +7,8 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
+local Bogen = require(ReplicatedStorage:WaitForChild("Weapons"):WaitForChild("Bogen"))
+
 local player = Players.LocalPlayer
 local state = ReplicatedStorage:WaitForChild("RoundState")
 
@@ -48,6 +50,7 @@ crosshair.Size = UDim2.fromOffset(28, 28)
 crosshair.BackgroundTransparency = 1
 crosshair.Parent = gui
 local strokes: { Frame } = {}
+local FULL_COLOR = Color3.fromRGB(255, 215, 60)
 for _, spec in { { 0, 0, 4, 4 }, { 0, -10, 2, 8 }, { 0, 10, 2, 8 }, { -10, 0, 8, 2 }, { 10, 0, 8, 2 } } do
 	local line = Instance.new("Frame")
 	line.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -107,6 +110,16 @@ local function updateCrosshair(root: BasePart?)
 	for _, line in strokes do
 		line.BackgroundTransparency = if ready then 0 else 0.65
 	end
+	-- Beim Spannen zieht sich das Fadenkreuz zusammen, voll gespannt wird es gold.
+	local draw = Bogen.draw(root, now)
+	local gap = 14 - 7 * draw
+	strokes[2].Position = UDim2.new(0.5, 0, 0.5, -gap)
+	strokes[3].Position = UDim2.new(0.5, 0, 0.5, gap)
+	strokes[4].Position = UDim2.new(0.5, -gap, 0.5, 0)
+	strokes[5].Position = UDim2.new(0.5, gap, 0.5, 0)
+	for _, line in strokes do
+		line.BackgroundColor3 = if draw >= 1 then FULL_COLOR else Color3.new(1, 1, 1)
+	end
 end
 
 local outEvent = ReplicatedStorage:WaitForChild("PlayerOut") :: RemoteEvent
@@ -155,11 +168,13 @@ RunService.RenderStepped:Connect(function()
 	message.Text = text
 
 	local arrows = root and root:GetAttribute("Ammo")
-	if arrows == nil or phase == "Warten" then
+	if arrows == nil then
 		ammo.Text = ""
+	elseif phase == "Warten" then
+		ammo.Text = "Rechte Maustaste: spannen · Linke: schießen · F: schubsen"
 	elseif arrows > 0 then
 		ammo.Text = "Pfeile: " .. arrows
 	else
-		ammo.Text = "Keine Pfeile mehr. Schubsen mit Rechtsklick!"
+		ammo.Text = "Keine Pfeile mehr. Schubsen mit F!"
 	end
 end)

@@ -32,6 +32,15 @@ local function overviewCFrame(viewport: Vector2): CFrame
 	return CFrame.lookAt(back * distance, Vector3.zero)
 end
 
+-- Nur die Maus langsamer machen, Handy und Controller bleiben gleich.
+task.spawn(function()
+	local contexts = player:WaitForChild("InputContexts")
+	local rotation = contexts:WaitForChild("CameraContext"):WaitForChild("CameraRotationAction")
+	local mouse = rotation:WaitForChild("MouseBinding") :: InputBinding
+	-- Nicht "Scale" nehmen: Dort traegt Roblox den Regler aus dem Einstellungsmenue ein.
+	mouse.Vector2Scale *= Config.Camera.MouseSpeed
+end)
+
 local shownRoot: BasePart? = nil
 local overviewSince: number? = nil
 local outCFrame = CFrame.identity

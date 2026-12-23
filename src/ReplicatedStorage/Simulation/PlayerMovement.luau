@@ -12,7 +12,7 @@ local group = {}
 
 group.Actions = {
 	{ Name = "AimAction", Type = Enum.InputActionType.Direction3D, Scriptable = true },
-	{ Name = "PushAction", Type = Enum.InputActionType.Bool, Keys = { Enum.KeyCode.MouseRightButton } },
+	{ Name = "PushAction", Type = Enum.InputActionType.Bool, Keys = { Enum.KeyCode.F } },
 }
 
 local function simulateFacing(root: BasePart, context: Instance)

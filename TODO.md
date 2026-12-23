@@ -49,6 +49,17 @@ Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwa
 - 10 Runden am Stück ohne Fehler, allerdings nur mit Abstürzen. Danach 9 weitere Runden mit 4 Pfeiltreffern und 5 Schubs-Stürzen.
 - Beide Seiten sahen jeden Treffer gleich. Kein Pfeil sah wie ein Treffer aus, ohne einer zu sein (14 Pfeile).
 - [ ] Tim findet Zielen und Bewegen gut.
+
+**Nachbesserung nach Tims erstem Test (23.12.2026):**
+
+- [x] Bogen mit der rechten Maustaste spannen, mit der linken schießen. Beim Spannen läuft man langsamer, und die Sehne bewegt sich mit. Schubsen liegt jetzt auf F.
+- [x] Je weiter gespannt, desto schneller und weiter fliegt der Pfeil (Tempo 45 bis 170, vorher immer 70). Pfeile fallen jetzt mit der Zeit.
+- [x] Gegner sehen einen leuchtenden Pfeil, wenn jemand spannt.
+- [x] Maus auf 40 % verlangsamt (`Camera.MouseSpeed`). Der Regler im Roblox-Menü wirkt zusätzlich.
+- [x] Bogen weiter rechts im Bild.
+- [x] Zwei-Spieler-Test mit etwa 100 ms: 4 Runden ohne Fehler, 3 Pfeiltreffer, 1 Schubs-Sturz, von beiden gleich gesehen. Zweimal zeigte der Schütze einen Pfeil, der nicht zählte, weil er im selben Moment selbst ausschied.
+- Idee: Armbrust als eigene Waffe für später. Immer volle Kraft, aber langsames Spannen.
+
 - [ ] Mit echter Maus testen. Im Test wurde der Blick per Skript gedreht.
 - [ ] Neu bewerten, ob ein Treffer genügen soll.
 
@@ -56,7 +67,7 @@ Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwa
 
 - [ ] Inseln auf verschiedenen Höhen. Jede bleibt mit normalem Sprung, Rampe oder Treppe erreichbar.
 - [ ] Hindernisse als Deckung: Mauern, Felsen, Kisten, Säulen.
-- [ ] Pfeile bleiben an Hindernissen und Inseln hängen. Bisher fliegen sie durch alles hindurch.
+- [x] Pfeile bleiben in Inseln stecken. Für Hindernisse gilt das automatisch, wenn sie im Ordner `Arena` liegen.
 - [ ] Arena vergrößern. In der Ego-Sicht wirkt die jetzige klein, und lange freie Schusslinien machen den Start unfair.
 - [ ] Startplätze so legen, dass sich zu Rundenbeginn niemand direkt im Schussfeld hat.
 - [ ] Startplätze und Sturzgrenze an die neuen Höhen anpassen. Bisher liegt jeder Boden auf Höhe 0.
@@ -73,7 +84,7 @@ Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwa
 - [ ] Beim Nachladen kann man nicht schießen, aber laufen, springen und schubsen.
 - [ ] Der Server entscheidet, wann nachgeladen ist.
 - [ ] Anzeige für Schüsse und Ladefortschritt.
-- [ ] Texte anpassen, zum Beispiel „Keine Pfeile mehr. Schubsen mit Rechtsklick!".
+- [ ] Texte anpassen, zum Beispiel „Keine Pfeile mehr. Schubsen mit F!".
 
 Vorschlag, welche Gegenstände nachladbar sind. Von Tim festgelegt sind nur Bogen und Schwarzes Loch:
 

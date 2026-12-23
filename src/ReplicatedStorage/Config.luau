@@ -20,6 +20,7 @@ return {
 
 	Camera = { -- Ego-Sicht
 		FieldOfView = 75,
+		MouseSpeed = 0.4, -- 1 waere das normale Roblox-Tempo
 		EyeHeight = 1.5, -- ueber der Mitte der Figur; von hier fliegen auch die Pfeile los
 	},
 
@@ -49,9 +50,14 @@ return {
 
 	Bow = {
 		Uses = 3,
-		Cooldown = 0.6,
-		ArrowSpeed = 70,
-		ArrowRange = 100,
+		Cooldown = 0.4,
+		DrawTime = 0.9, -- so lange dauert es, den Bogen ganz aufzuspannen
+		DrawWalkSpeed = 9, -- Lauftempo beim Spannen
+		MinSpeed = 45, -- Pfeiltempo ohne Spannen
+		MaxSpeed = 170, -- Pfeiltempo voll gespannt
+		Gravity = 40, -- laesst Pfeile fallen; schwache Schuesse kommen dadurch weniger weit
+		Lifetime = 4,
+		StickTime = 3, -- so lange steckt ein Pfeil im Boden
 		HitRadius = 1.6, -- Abstand zur Koerpermitte, der noch als Treffer zaehlt
 	},
 
