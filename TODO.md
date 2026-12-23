@@ -5,7 +5,7 @@ Stand: 23.12.2026. **Schritt 1 bis 4 und das Movement sind gebaut und automatisc
 ## Das soll Tim testen
 
 - [x] Maustempo: 0,33, von Tim eingestellt (zwischen 0,27 und 0,40). Die Testhilfe ist ausgebaut.
-- [ ] Fühlt sich das Rutschen mit der tieferen Kamera und den sichtbaren Beinen echt an?
+- [ ] Fühlt sich das Rutschen mit der tieferen Kamera echt an?
 - [ ] Mit echter Maus zielen. In den Tests drehte ein Skript den Blick.
 - [ ] Fühlen sich Sprint, Rutschen und die orangen Sprünge gut an?
 - [ ] Ist die Map groß genug, und sind 120 Sekunden pro Runde passend?
@@ -93,6 +93,7 @@ Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwa
 - [x] Rutschend fliegen Pfeile in Kopfhöhe vorbei, tiefe treffen.
 - [x] Schubs aus dem Rutschen wirft weiter.
 - [x] Mit etwa 100 ms Verzögerung getestet.
+- [ ] Rutschgefühl verstärken (Tims Idee): ganz leichte Windspuren im Bild und das Sichtfeld (FOV) leicht herauszoomen. Beim Rutschen gilt bisher dasselbe weitere Sichtfeld wie beim Sprint (84 statt 75). Eigene Beine im Bild möchte Tim nicht.
 - Ideen für später: Doppelsprung, an Kanten hochziehen, kurzer Ausweichschritt.
 
 ## Schritt 3: Nachladen (gebaut)
