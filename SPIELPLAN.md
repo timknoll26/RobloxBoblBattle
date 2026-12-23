@@ -2,7 +2,7 @@
 
 > Sammle zwei Waffen ein, sie verschmelzen zu einer neuen, und der Letzte auf den Inseln gewinnt.
 
-> **Hinweis:** Am 23.12.2026 auf Ego-Sicht umgestellt. Bei Widersprüchen gilt `TODO.md`.
+> **Hinweis:** Das ist die ursprüngliche Idee. Seit 23.12.2026 gilt: erst ein einfacher Modus ohne Verschmelzen, keine Bots, nur PC. Die Etappen ab 2 sind durch die Pakete in `TODO.md` ersetzt. Bei Widersprüchen gilt `TODO.md`.
 
 Stand: 23.12.2026. Dieser Plan ist für Claude Code geschrieben. Tim entscheidet, Claude Code baut.
 

@@ -4,7 +4,7 @@ Stand: 23.12.2026. Diese Datei ist für Tim und für Claude Code.
 
 ## In einem Satz
 
-„Kombo-Inseln" (Arbeitstitel) ist ein Roblox-Spiel für 2 bis 8 Spieler: Man sammelt Waffen, verschmilzt sie, und der Letzte auf den Inseln gewinnt.
+„Kombo-Inseln" (Arbeitstitel) ist ein Ego-Shooter in Roblox für 2 bis 8 Spieler auf schwebenden Inseln, mit Bogen, Schubsen, Sprint und Rutschen. Das Verschmelzen von Waffen ist auf später verschoben.
 
 ## Wo wir stehen
 
@@ -12,9 +12,10 @@ Stand: 23.12.2026. Diese Datei ist für Tim und für Claude Code.
 - **Tims Urteil zur alten Fassung:** Der starre Blick von oben fühlt sich nicht dynamisch an. Das Spiel soll eher ein kleiner Ego-Shooter werden, mit Höhen, Hindernissen und Nachladen.
 - **Entschieden:** Alle spielen in der Ego-Sicht, ein Treffer genügt erst einmal, nachladbare Waffen behält man, der Vorrat ist unbegrenzt.
 - **Schritt 1 bis 4 und das Movement sind gebaut** und mit automatischen Spielern getestet.
-- **Offene Fragen** entscheidet Claude so, dass es mehr Spaß macht und etwas Zufall hineinkommt (Tims Auftrag). Die Liste steht in `TODO.md`.
+- **Offene Fragen** entscheidet Claude so, dass es mehr Spaß macht und etwas Zufall hineinkommt (Tims Auftrag). Die bisherigen Entscheidungen stehen in `ERLEDIGT.md`.
 - **Tims Urteil zur Ego-Sicht:** Spannen und Pfeiltempo sind gut. Die Maus war viel zu schnell, weil die Bremse bis 23.12.2026 nie wirkte. Jetzt steht sie auf 0,33, das fand Tim gut.
-- **Nächster Schritt:** Tim testet, die Liste steht oben in `TODO.md`. Danach kommt Etappe 2 (Gegenstände und Verschmelzen).
+- **Neu festgelegt (Tim, 23.12.2026):** erst ein einfacher Modus ohne Verschmelzen, keine Bots, nur PC.
+- **Nächster Schritt:** Tim liest den Plan in `TODO.md` und beantwortet die fünf Fragen oben. Vorher nichts bauen. Danach kommt Paket 1.
 - **Alter Stand:** Der Code mit der Sicht von oben liegt in Git unter `etappe-1`.
 
 ## So steigst du wieder ein
@@ -33,6 +34,7 @@ Nächstes ansteht. Baue noch nichts, bis ich "Start" sage.
 
 - `KONTEXT.md`: diese Übersicht
 - `TODO.md`: was als Nächstes kommt. Geht bei Widersprüchen vor.
+- `ERLEDIGT.md`: was schon gebaut ist, mit Testergebnissen und alten Entscheidungen
 - `SPIELPLAN.md`: die ursprüngliche Spielidee mit allen Waffen und Etappen
 - `src/`: Kopie aller Skripte aus Studio
 
