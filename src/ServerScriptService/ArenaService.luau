@@ -64,6 +64,10 @@ function ArenaService.build()
 	background.CanTouch = false
 	background.CanQuery = false
 	background.CastShadow = false
+	-- Viel groesser zeichnen, sonst sieht man in der Ego-Sicht die Kanten am Horizont.
+	local stretch = Instance.new("BlockMesh")
+	stretch.Scale = Vector3.new(40, 1, 40)
+	stretch.Parent = background
 	background.Parent = folder
 
 	folder.Parent = Workspace

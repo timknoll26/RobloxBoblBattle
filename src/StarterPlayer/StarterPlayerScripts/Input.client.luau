@@ -1,22 +1,16 @@
 --!strict
--- Rechnet die Mausposition in einen Punkt in der Arena um und gibt ihn an die Simulation.
+-- Gibt die Blickrichtung der Kamera an die Simulation weiter.
 
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
-
-local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
 local player = Players.LocalPlayer
 local binding = player:WaitForChild("GameplayContext"):WaitForChild("AimAction"):WaitForChild("ScriptBinding") :: InputBinding
 
-RunService.RenderStepped:Connect(function()
+-- Nach der Kamera (Camera-Skript: +1), damit immer der aktuelle Blick zaehlt.
+RunService:BindToRenderStep("SendLook", Enum.RenderPriority.Camera.Value + 2, function()
 	local camera = workspace.CurrentCamera
-	local mouse = UserInputService:GetMouseLocation()
-	local ray = camera:ViewportPointToRay(mouse.X, mouse.Y)
-	if ray.Direction.Y > -0.05 then return end
-	-- Schnitt mit der Hoehe, auf der die Pfeile fliegen: Der Pfeil geht genau durch den Mauszeiger.
-	local distance = (Config.Bow.ArrowHeight - ray.Origin.Y) / ray.Direction.Y
-	binding:Fire(ray.Origin + ray.Direction * distance)
+	-- Beim Zuschauen von oben soll die Kamera nichts steuern.
+	if camera.CameraType ~= Enum.CameraType.Custom then return end
+	binding:Fire(camera.CFrame.LookVector)
 end)

@@ -1,19 +1,23 @@
 --!strict
--- Feste Kamera von schraeg oben. Der Abstand passt sich dem Bildschirm an,
--- damit immer die ganze Arena zu sehen ist.
+-- Mit Figur: Ego-Sicht (die eingebaute Roblox-Kamera, fest auf Augenhoehe).
+-- Ohne Figur: Blick von schraeg oben auf die ganze Arena, bis die naechste Runde startet.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
+local player = Players.LocalPlayer
 local RADIUS = Config.Arena.MainDiameter / 2 + Config.Arena.Gap + Config.Arena.SmallDiameter
 
-local function cameraCFrame(viewport: Vector2): CFrame
-	local pitch = math.rad(Config.Camera.Pitch)
+local function overviewCFrame(viewport: Vector2): CFrame
+	local pitch = math.rad(Config.Overview.Pitch)
 	local back = Vector3.new(0, math.sin(pitch), math.cos(pitch))
 	local up = Vector3.new(0, math.cos(pitch), -math.sin(pitch))
-	local tanY = math.tan(math.rad(Config.Camera.FieldOfView) / 2) / Config.Camera.Margin
+	local tanY = math.tan(math.rad(Config.Overview.FieldOfView) / 2) / Config.Overview.Margin
 	local tanX = tanY * viewport.X / viewport.Y
 
 	local distance = 0
@@ -28,10 +32,54 @@ local function cameraCFrame(viewport: Vector2): CFrame
 	return CFrame.lookAt(back * distance, Vector3.zero)
 end
 
+local shownRoot: BasePart? = nil
+local overviewSince: number? = nil
+local outCFrame = CFrame.identity
+local outFieldOfView = 0
+
+local function startEgo(camera: Camera, root: BasePart, humanoid: Humanoid)
+	shownRoot = root
+	overviewSince = nil
+	camera.CameraType = Enum.CameraType.Custom
+	camera.CameraSubject = humanoid
+	camera.FieldOfView = Config.Camera.FieldOfView
+	-- Die Roblox-Kamera uebernimmt ab hier diese Blickrichtung.
+	local eye = root.Position + Vector3.yAxis * Config.Camera.EyeHeight
+	camera.CFrame = CFrame.lookAlong(eye, root:GetAttribute("SpawnLook") :: Vector3)
+	player.CameraMode = Enum.CameraMode.LockFirstPerson
+	UserInputService.MouseIconEnabled = false
+end
+
+local function startOverview(camera: Camera)
+	shownRoot = nil
+	overviewSince = os.clock()
+	outCFrame = camera.CFrame
+	outFieldOfView = camera.FieldOfView
+	player.CameraMode = Enum.CameraMode.Classic
+	UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+	UserInputService.MouseIconEnabled = true
+end
+
 RunService:BindToRenderStep("ArenaCamera", Enum.RenderPriority.Camera.Value + 1, function()
 	local camera = workspace.CurrentCamera
 	if camera.ViewportSize.Y < 1 then return end
+
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if root and humanoid and root:GetAttribute("SpawnLook") then
+		if root ~= shownRoot then
+			startEgo(camera, root, humanoid)
+		end
+		return
+	end
+
+	if overviewSince == nil then
+		startOverview(camera)
+	end
+	local progress = math.clamp((os.clock() - (overviewSince :: number)) / Config.Overview.BlendTime, 0, 1)
+	local eased = TweenService:GetValue(progress, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
 	camera.CameraType = Enum.CameraType.Scriptable
-	camera.FieldOfView = Config.Camera.FieldOfView
-	camera.CFrame = cameraCFrame(camera.ViewportSize)
+	camera.FieldOfView = outFieldOfView + (Config.Overview.FieldOfView - outFieldOfView) * eased
+	camera.CFrame = outCFrame:Lerp(overviewCFrame(camera.ViewportSize), eased)
 end)

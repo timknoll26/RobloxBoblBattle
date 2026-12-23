@@ -18,14 +18,20 @@ return {
 		KillY = -25, -- tiefer heisst: abgestuerzt
 	},
 
-	Camera = {
+	Camera = { -- Ego-Sicht
+		FieldOfView = 75,
+		EyeHeight = 1.5, -- ueber der Mitte der Figur; von hier fliegen auch die Pfeile los
+	},
+
+	Overview = { -- Sicht von oben fuer Ausgeschiedene
 		FieldOfView = 35,
 		Pitch = 58, -- 90 waere genau von oben
 		Margin = 1.05, -- Rand um die Arena
+		BlendTime = 0.8, -- so lange faehrt die Kamera nach oben
 	},
 
 	Movement = {
-		WalkSpeed = 18,
+		WalkSpeed = 20,
 		JumpHeight = 7.2,
 	},
 
@@ -38,6 +44,7 @@ return {
 		Lift = 22,
 		RampUp = 0.1, -- so lange dauert es bis zum vollen Tempo
 		Duration = 0.4,
+		BlameTime = 4, -- wer so kurz nach einem Schubs abstuerzt, wurde "runtergeschubst"
 	},
 
 	Bow = {
@@ -45,8 +52,17 @@ return {
 		Cooldown = 0.6,
 		ArrowSpeed = 70,
 		ArrowRange = 100,
-		ArrowHeight = 2.2, -- Flughoehe ueber dem Boden, man kann drueberspringen
-		HitRadius = 1.8,
+		HitRadius = 1.6, -- Abstand zur Koerpermitte, der noch als Treffer zaehlt
+	},
+
+	Body = { -- Trefferzone: senkrechte Linie, Hoehen ueber den Fuessen
+		Bottom = 1,
+		Top = 4.2,
+	},
+
+	Hints = {
+		PushTime = 1, -- so lange zeigt der rote Balken, woher ein Schubs kam
+		OutTime = 3.5, -- so lange steht da, warum man raus ist
 	},
 
 	Colors = {

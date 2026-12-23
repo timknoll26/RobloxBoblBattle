@@ -1,5 +1,5 @@
 --!strict
--- Nur Aussehen: Ring am Boden, Pfeilspur, Schubs-Welle und das Zerplatzen beim Raus-Sein.
+-- Nur Aussehen: Ring am Boden, farbiger Umriss der Gegner, Pfeilspur, Schubs-Welle und das Zerplatzen beim Raus-Sein.
 -- Liest nur Attribute und aendert nie etwas am Spiel.
 
 local Debris = game:GetService("Debris")
@@ -30,9 +30,8 @@ local function getLook(player: Player): Look
 	if look == nil then
 		local color = player:GetAttribute("Color") or Color3.new(1, 1, 1)
 		look = { Ring = adornment(color, 0), Wave = adornment(Color3.new(1, 1, 1), 0.3) }
-		-- Der eigene Ring ist dicker, damit man sich sofort findet.
 		look.Ring.Radius = 2.8
-		look.Ring.InnerRadius = if player == Players.LocalPlayer then 1.9 else 2.35
+		look.Ring.InnerRadius = 2.35
 		looks[player] = look
 	end
 	return look
@@ -51,6 +50,19 @@ local function flatOnGround(position: Vector3, height: number): CFrame
 	return CFrame.new(position.X, height, position.Z) * CFrame.Angles(math.rad(90), 0, 0)
 end
 
+-- Kraeftiger Umriss, damit man Gegner auch weit weg erkennt. Nicht durch Waende sichtbar.
+local function ensureOutline(player: Player, character: Model)
+	if character:FindFirstChild("Umriss") then return end
+	local color = player:GetAttribute("Color") or Color3.new(1, 1, 1)
+	local outline = Instance.new("Highlight")
+	outline.Name = "Umriss"
+	outline.DepthMode = Enum.HighlightDepthMode.Occluded
+	outline.FillColor = color
+	outline.FillTransparency = 0.6
+	outline.OutlineColor = color:Lerp(Color3.new(1, 1, 1), 0.5)
+	outline.Parent = character
+end
+
 local function updatePlayer(player: Player)
 	if player:GetAttribute("Color") == nil then return end
 	local look = getLook(player)
@@ -62,7 +74,11 @@ local function updatePlayer(player: Player)
 		return
 	end
 
-	look.Ring.Visible = root.Position.Y > 0
+	local isMe = player == Players.LocalPlayer
+	if not isMe then
+		ensureOutline(player, character)
+	end
+	look.Ring.Visible = not isMe and root.Position.Y > 0
 	look.Ring.CFrame = flatOnGround(root.Position, 0.1)
 
 	local pushedAt = root:GetAttribute("PushedAt") or 0
@@ -78,7 +94,8 @@ local function updatePlayer(player: Player)
 
 	local bow = character:FindFirstChild("Bow")
 	if bow then
-		local hidden = if (root:GetAttribute("Ammo") or 0) > 0 then 0 else 1
+		-- Den eigenen Bogen zeigt WeaponView.
+		local hidden = if not isMe and (root:GetAttribute("Ammo") or 0) > 0 then 0 else 1
 		for _, part in bow:GetChildren() do
 			if part:IsA("BasePart") then
 				part.LocalTransparencyModifier = hidden
@@ -91,19 +108,18 @@ local projectiles = workspace:WaitForChild("Projectiles")
 
 local function addTrail(part: Instance)
 	if not part:IsA("BasePart") then return end
-	local left = Instance.new("Attachment")
-	left.Position = Vector3.new(-0.35, 0, 1.5)
-	left.Parent = part
-	local right = Instance.new("Attachment")
-	right.Position = Vector3.new(0.35, 0, 1.5)
-	right.Parent = part
+	local top = Instance.new("Attachment")
+	top.Position = Vector3.new(0, 0.2, 1.5)
+	top.Parent = part
+	local bottom = Instance.new("Attachment")
+	bottom.Position = Vector3.new(0, -0.2, 1.5)
+	bottom.Parent = part
 	local trail = Instance.new("Trail")
-	trail.Attachment0 = left
-	trail.Attachment1 = right
+	trail.Attachment0 = top
+	trail.Attachment1 = bottom
 	trail.Lifetime = 0.2
 	trail.Color = ColorSequence.new(part.Color)
 	trail.Transparency = NumberSequence.new(0.3, 1)
-	trail.FaceCamera = true
 	trail.Parent = part
 end
 

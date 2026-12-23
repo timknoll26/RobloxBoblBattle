@@ -8,14 +8,17 @@ Stand: 23.12.2026. Diese Datei ist für Tim und für Claude Code.
 
 ## Wo wir stehen
 
-- **Etappe 1 ist spielbar:** Map, Kamera von oben, Laufen, Springen, Schubsen, Bogen, Rundenablauf.
-- **Tims Urteil:** Der starre Blick von oben fühlt sich nicht dynamisch an. Das Spiel soll eher ein kleiner Ego-Shooter werden, mit Höhen, Hindernissen und Nachladen.
+- **Spielbar:** Map, Ego-Sicht, Laufen, Springen, Schubsen, Bogen, Rundenablauf.
+- **Tims Urteil zur alten Fassung:** Der starre Blick von oben fühlt sich nicht dynamisch an. Das Spiel soll eher ein kleiner Ego-Shooter werden, mit Höhen, Hindernissen und Nachladen.
 - **Entschieden:** Alle spielen in der Ego-Sicht, ein Treffer genügt erst einmal, nachladbare Waffen behält man, der Vorrat ist unbegrenzt.
-- **Nächster Schritt:** Schritt 1 aus `TODO.md` (Ego-Perspektive), sobald Tim „Start" sagt. Vom Umbau ist noch nichts programmiert.
+- **Schritt 1 (Ego-Perspektive) ist gebaut** und mit zwei automatischen Spielern getestet.
+- **Offene Fragen** entscheidet Claude so, dass es mehr Spaß macht und etwas Zufall hineinkommt (Tims Auftrag). Die Liste steht in `TODO.md`.
+- **Nächster Schritt:** Tim probiert die Ego-Sicht aus. Danach Schritt 2 (Map mit Höhen und Hindernissen).
+- **Alter Stand:** Der Code mit der Sicht von oben liegt in Git unter `etappe-1`.
 
 ## So steigst du wieder ein
 
-1. Roblox Studio öffnen und den Ort „Mapplay26's Ort: 12232026_1" laden.
+1. Roblox Studio öffnen und den Ort „Kampf" laden.
 2. In Studio im Assistant prüfen, ob der MCP-Server eingeschaltet ist.
 3. Claude Code im Projektordner starten und schreiben:
 
@@ -60,7 +63,7 @@ ReplicatedStorage/
   Config              alle Spielwerte
   Simulation/         läuft gleich auf Server und Client
     init              Einstieg, legt auch die Eingaben an
-    Aim               Zielrichtung lesen und prüfen
+    Aim               Blickrichtung lesen und prüfen
     PlayerMovement    Blickrichtung, Schubsen, Weggeschubst-Werden
     Combat            Waffe benutzen
     Projectile        Baustein für fliegende Geschosse und Treffer
@@ -71,7 +74,11 @@ ServerScriptService/
   SpawnService        Farben, Startplätze, Figuren
   ArenaService        baut die Inseln, räumt auf
 StarterPlayerScripts/
-  Input, Camera, Hud, Effects
+  Input               schickt die Blickrichtung an die Simulation
+  Camera              Ego-Sicht, für Ausgeschiedene die Sicht von oben
+  WeaponView          der eigene Bogen im Bild
+  Hud                 Fadenkreuz, Texte, Hinweis auf Schubser
+  Effects             Umrisse, Ringe, Pfeilspur
 ```
 
 Zustände wie Munition oder Abklingzeiten stehen als Attribute am `HumanoidRootPart`.
@@ -82,24 +89,22 @@ Zustände wie Munition oder Abklingzeiten stehen als Attribute am `HumanoidRootP
 - **`Player.ReplicationFocus` schaltet die Vorhersage der eigenen Figur ab.** Darum ist es nur gesetzt, solange jemand keine Figur hat.
 - **Ein Schubs darf nicht sofort wirken.** Sonst ruckt das Opfer etwa 10 Studs auf einmal. Mit 0,15 Sekunden Verzögerung und weichem Anlauf gab es im Test keinen Ruck mehr.
 - **Geschosse** werden aus Startpunkt, Richtung und Abschusszeit berechnet. So sind sie überall gleich. Treffer entscheidet nur der Server.
+- **Pfeile starten am Auge,** nicht am Bogen. So fliegen sie genau durch das Fadenkreuz.
 - **In der Simulation verboten:** `Destroy()`, `task.wait()`, `math.random()`, `tick()`. Stattdessen Attribute und `time()`.
 - **Ist das Studio-Fenster minimiert,** bleiben Bildschirmfotos dunkel.
 - **Nicht gespeicherte Änderungen gehen verloren,** wenn Studio neu lädt. Das ist schon einmal passiert, also früh speichern.
 - **Die Meldung zu `rbxassetid://203785492`** in der Ausgabe erscheint bei jedem Start. Die Ursache ist nicht geklärt, einen Schaden haben wir nicht bemerkt.
 
-## Was der Ego-Umbau im Code betrifft
+## Was für Schritt 2 noch umgebaut werden muss
 
-- `Camera`, `Input`, `Hud`: neue Sicht, Blick mit der Maus, Fadenkreuz
-- `Aim`: liefert bisher nur eine waagerechte Richtung
-- `Bogen` und `Projectile`: feste Flughöhe, einfache Trefferprüfung, keine Hindernisse
+- `Projectile`: Pfeile fliegen noch durch Inseln und Hindernisse
 - `ArenaService`, `SpawnService`, `Effects`: gehen davon aus, dass jeder Boden auf Höhe 0 liegt
-- `Combat`: erlaubt Schießen nur über Höhe 0 und kennt kein Nachladen
-
-Rundenablauf und Schubs-Technik können weitgehend bleiben.
+- `Combat`: erlaubt Schießen nur über Höhe 0
 
 ## So wurde getestet
 
 - **Allein:** Play in Studio, mit simulierten Tasten und Mausklicks.
 - **Zu zweit:** `StudioTestService:ExecuteMultiplayerTestAsync(2, ...)` mit zwei automatischen Testspielern. Die Verzögerung wurde über `settings().Network` auf je 50 ms hin und zurück gestellt, gemessen wurden etwa 100 ms Ping. Danach wieder auf 0 stellen.
-- **Ergebnis:** Zehn Runden ohne Fehler, beide sahen alle Ausfälle an denselben Stellen.
+- **Ergebnis:** steht in `TODO.md` bei Schritt 1.
+- **Tipp für Testspieler:** Laufen lässt sich über `MoveAction.ClickToMoveScriptableBinding` steuern, relativ zur Kamera.
 - Die Testskripte waren vorübergehend und sind nicht im Repo. Für den nächsten Test müssen sie neu geschrieben werden.

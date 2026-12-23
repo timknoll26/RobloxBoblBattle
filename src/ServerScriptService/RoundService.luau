@@ -59,7 +59,11 @@ local function checkOut()
 		if reason ~= "" then
 			alive[player] = nil
 			if root then
-				outEvent:FireAllClients(root.Position, player:GetAttribute("Color"), reason)
+				local by = root:GetAttribute("OutBy") or 0
+				if reason == "Sturz" and time() < (root:GetAttribute("KnockUntil") or 0) + Config.Push.BlameTime then
+					by = root:GetAttribute("KnockBy") or 0
+				end
+				outEvent:FireAllClients(root.Position, player:GetAttribute("Color"), reason, player.UserId, by, root:GetAttribute("OutFrom"))
 			end
 			SpawnService.remove(player)
 		end

@@ -2,6 +2,8 @@
 
 > Sammle zwei Waffen ein, sie verschmelzen zu einer neuen, und der Letzte auf den Inseln gewinnt.
 
+> **Hinweis:** Das Spiel ist jetzt ein Ego-Shooter. Bei Widersprüchen gilt `TODO.md`.
+
 Stand: 23.12.2026. Dieser Plan ist für Claude Code geschrieben. Tim entscheidet, Claude Code baut.
 
 ## 0. Anweisungen für Claude Code

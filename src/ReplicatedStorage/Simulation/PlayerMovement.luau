@@ -37,6 +37,7 @@ local function applyPush(player: Player, root: BasePart, direction: Vector3, now
 		target:SetAttribute("KnockFrom", now + Config.Push.Delay)
 		target:SetAttribute("KnockUntil", now + Config.Push.Delay + Config.Push.Duration)
 		target:SetAttribute("KnockLifted", false)
+		target:SetAttribute("KnockBy", player.UserId)
 	end
 end
 

@@ -1,12 +1,12 @@
 # ToDo: Umbau zum kleinen Ego-Shooter
 
-Stand: 23.12.2026. **Noch nichts davon ist gebaut.** Weiter geht es erst, wenn Tim „Start" sagt.
+Stand: 23.12.2026. **Schritt 1 ist gebaut und getestet.** Es fehlt noch Tims Urteil zu Zielen und Bewegen. Danach kommt Schritt 2.
 
 Wo diese Datei dem `SPIELPLAN.md` widerspricht, gilt diese Datei.
 
 ## Was Tim möchte
 
-- [ ] **Ego-Perspektive:** Der starre Blick von oben fühlt sich nicht dynamisch an. Das Spiel soll eher ein kleiner Ego-Shooter sein.
+- [x] **Ego-Perspektive:** Der starre Blick von oben fühlt sich nicht dynamisch an. Das Spiel soll eher ein kleiner Ego-Shooter sein.
 - [ ] **Dynamischere Map:** verschiedene Höhen und Hindernisse.
 - [ ] **Nachladen, wo es Sinn ergibt:** Einen Bogen kann man nachladen, ein Schwarzes Loch nicht.
 
@@ -17,27 +17,40 @@ Wo diese Datei dem `SPIELPLAN.md` widerspricht, gilt diese Datei.
 - **Nachladbare Waffen behält man.** Alle anderen sind nach ihren Benutzungen weg.
 - **Der Vorrat ist unbegrenzt.** Nachladen kostet nur Zeit.
 
-## Noch offen, mit Vorschlag
+## Von Claude entschieden (23.12.2026)
 
-Diese Vorschläge gelten, solange Tim nichts anderes sagt.
+Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwas Zufall hineinbringt. Tim kann alles davon ändern. **Bis auf den ersten Punkt ist davon noch nichts gebaut.**
 
-- [ ] **Waffe wieder loswerden:** Mit einer Taste tauscht man sie gegen einen Gegenstand am Boden. Wird erst mit Etappe 2 wichtig, weil es vorher nur den Bogen gibt.
-- [ ] **Was sehen Ausgeschiedene?** Bis zur nächsten Runde die Sicht von oben, ab Etappe 3 den Geist.
+- **Ausgeschiedene** sehen bis zur nächsten Runde alles von oben, ab Etappe 3 spielen sie als Geist weiter.
+- **Zufalls-Map (Schritt 2):** Höhen und Hindernisse werden jede Runde neu ausgewürfelt. Jede Insel muss dabei erreichbar bleiben.
+- **Runden-Überraschung (Schritt 2):** Manche Runden haben eine zufällige Besonderheit, zum Beispiel Sprungfelder oder bewegliche Plattformen. Sie wird vor dem Start angesagt.
+- **Glückspfeil (Schritt 3):** Beim Nachladen kommt selten ein besonderer Pfeil. Alle haben dieselbe Chance, und man sieht ihn am Bogen.
+- **Waffe loswerden (Etappe 2):** Auf Tastendruck tauscht man sie gegen einen Gegenstand am Boden.
+- **Kombinationen nachladen:** nur, wenn beide Zutaten nachladbar sind.
+- **Geister (Etappe 3):** Zuerst wird die Tausch-Variante gebaut: Wer mit dem Amboss trifft, lebt wieder.
 
 ## Schritt 1: Ego-Perspektive
 
-- [ ] Kamera auf Augenhöhe, Maus steuert den Blick, Mauszeiger ist gefangen.
-- [ ] Fadenkreuz in der Bildmitte.
-- [ ] Laufen in Blickrichtung (WASD), Schubsen in Blickrichtung.
-- [ ] Zielen auch nach oben und unten. Bisher fliegen Pfeile immer waagerecht auf fester Höhe.
-- [ ] Treffer in 3D prüfen. Bisher zählt nur der Abstand auf der Ebene plus eine einfache Höhenprüfung.
-- [ ] Eigene Waffe sichtbar im Bild, der eigene Körper ist ausgeblendet.
-- [ ] Gegner bleiben gut erkennbar: kräftige Farbe behalten. Der Bodenring hilft in der Ego-Sicht kaum noch.
-- [ ] Hinweis, wenn man von hinten geschubst oder getroffen wird, weil man es nicht mehr sieht.
-- [ ] Ausgeschiedene schauen bis zur nächsten Runde von oben zu (Vorschlag, siehe oben).
-- [ ] Tempo, Sichtfeld und Sprunghöhe neu abstimmen und in `Config` eintragen.
+- [x] Kamera auf Augenhöhe, Maus steuert den Blick, Mauszeiger ist gefangen.
+- [x] Fadenkreuz in der Bildmitte.
+- [x] Laufen in Blickrichtung (WASD), Schubsen in Blickrichtung.
+- [x] Zielen auch nach oben und unten. Bisher fliegen Pfeile immer waagerecht auf fester Höhe.
+- [x] Treffer in 3D prüfen. Bisher zählt nur der Abstand auf der Ebene plus eine einfache Höhenprüfung.
+- [x] Eigene Waffe sichtbar im Bild, der eigene Körper ist ausgeblendet.
+- [x] Gegner bleiben gut erkennbar: kräftige Farbe behalten. Der Bodenring hilft in der Ego-Sicht kaum noch.
+- [x] Hinweis, wenn man von hinten geschubst oder getroffen wird, weil man es nicht mehr sieht.
+- [x] Ausgeschiedene schauen bis zur nächsten Runde von oben zu.
+- [x] Tempo, Sichtfeld und Sprunghöhe neu abstimmen und in `Config` eintragen.
 
 **Fertig, wenn:** zwei Testspieler auch mit 100 ms Verzögerung dieselben Treffer sehen, zehn Runden ohne Fehler laufen und Tim Zielen und Bewegen gut findet.
+
+**Testergebnis (zwei automatische Spieler, etwa 100 ms Ping):**
+
+- 10 Runden am Stück ohne Fehler, allerdings nur mit Abstürzen. Danach 9 weitere Runden mit 4 Pfeiltreffern und 5 Schubs-Stürzen.
+- Beide Seiten sahen jeden Treffer gleich. Kein Pfeil sah wie ein Treffer aus, ohne einer zu sein (14 Pfeile).
+- [ ] Tim findet Zielen und Bewegen gut.
+- [ ] Mit echter Maus testen. Im Test wurde der Blick per Skript gedreht.
+- [ ] Neu bewerten, ob ein Treffer genügen soll.
 
 ## Schritt 2: Map mit Höhen und Hindernissen
 
@@ -48,7 +61,8 @@ Diese Vorschläge gelten, solange Tim nichts anderes sagt.
 - [ ] Startplätze so legen, dass sich zu Rundenbeginn niemand direkt im Schussfeld hat.
 - [ ] Startplätze und Sturzgrenze an die neuen Höhen anpassen. Bisher liegt jeder Boden auf Höhe 0.
 - [ ] Prüfen, dass man sich nirgends dauerhaft verstecken oder hängen bleiben kann.
-- [ ] Ideen, noch nicht beschlossen: Sprungfelder, bewegliche Plattformen, schmale Brücken.
+- [ ] Map jede Runde neu auswürfeln.
+- [ ] Runden-Überraschungen: Sprungfelder, bewegliche Plattformen, schmale Brücken.
 
 **Fertig, wenn:** man jede Insel erreicht, Deckung wirklich schützt und die Runden nicht zu lang werden.
 
@@ -72,7 +86,8 @@ Vorschlag, welche Gegenstände nachladbar sind. Von Tim festgelegt sind nur Boge
 | Bombe | nein | Geworfen ist geworfen |
 | Eis | nein | Wird verbraucht |
 
-- [ ] Regel für Kombinationen beschließen. Vorschlag: Nachladbar nur, wenn beide Zutaten nachladbar sind, also Harpune und Pfeilregen.
+- [ ] Glückspfeil einbauen.
+- [ ] Regel für Kombinationen: Nachladbar nur, wenn beide Zutaten nachladbar sind, also Harpune und Pfeilregen.
 
 ## Schritt 4: Spielplan anpassen
 

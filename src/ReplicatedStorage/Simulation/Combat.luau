@@ -34,7 +34,7 @@ function group.SimulatePlayer(player: Player, _humanoid: Humanoid, root: BasePar
 
 	root:SetAttribute("Ammo", ammo - 1)
 	root:SetAttribute("UseReadyAt", now + weapon.Cooldown)
-	weapon.use(player, root, Aim.direction(root, context))
+	weapon.use(player, root, Aim.look(root, context))
 end
 
 function group.Simulate(deltaTime: number)

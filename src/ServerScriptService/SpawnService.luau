@@ -108,6 +108,7 @@ function SpawnService.spawn(player: Player, position: Vector3, ammo: number, att
 	humanoid.JumpHeight = Config.Movement.JumpHeight
 	humanoid.AutoRotate = false -- die Figur schaut immer dorthin, wo man zielt
 
+	local look = if position.Magnitude > 1 then -position.Unit else Vector3.zAxis
 	for name, value in {
 		Weapon = "Bogen",
 		Ammo = ammo,
@@ -121,6 +122,10 @@ function SpawnService.spawn(player: Player, position: Vector3, ammo: number, att
 		KnockUntil = 0,
 		KnockLifted = true,
 		KnockVelocity = Vector3.zero,
+		KnockBy = 0,
+		SpawnLook = look, -- dorthin schaut die Kamera am Anfang
+		OutBy = 0,
+		OutFrom = Vector3.zero,
 		Out = "",
 	} :: { [string]: any } do
 		root:SetAttribute(name, value)
@@ -128,7 +133,6 @@ function SpawnService.spawn(player: Player, position: Vector3, ammo: number, att
 
 	addBow(character, root)
 	local standing = position + Vector3.yAxis * (humanoid.HipHeight + root.Size.Y / 2 + 0.2)
-	local look = if position.Magnitude > 1 then -position.Unit else Vector3.zAxis
 	character:PivotTo(CFrame.lookAlong(standing, look))
 	return true
 end

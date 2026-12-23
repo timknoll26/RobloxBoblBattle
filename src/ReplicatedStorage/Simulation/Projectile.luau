@@ -1,10 +1,13 @@
 --!strict
--- Baustein fuer alles, was waagerecht fliegt.
+-- Baustein fuer alles, was geradeaus fliegt, auch nach oben oder unten.
 -- Die Position wird immer aus Startpunkt, Richtung und Abschusszeit berechnet.
 -- Dadurch sehen Server und alle Clients dasselbe Geschoss am selben Ort.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
 local FOLDER_NAME = "Projectiles"
 
@@ -31,7 +34,7 @@ function Projectile.fire(owner: Player, origin: Vector3, direction: Vector3, spe
 	part.CanTouch = false
 	part.CanQuery = false
 	part.CastShadow = false
-	part.CFrame = CFrame.lookAlong(origin, direction)
+	part.CFrame = CFrame.lookAlong(origin + direction * spec.Size.Z / 2, direction)
 	part:SetAttribute("OwnerId", owner.UserId)
 	part:SetAttribute("Origin", origin)
 	part:SetAttribute("Direction", direction)
@@ -43,14 +46,24 @@ function Projectile.fire(owner: Player, origin: Vector3, direction: Vector3, spe
 	part.Parent = folder
 end
 
--- Trifft die Strecke from->to eine Figur? Gibt den Abstand entlang der Strecke zurueck.
+-- Trifft die Strecke from->to eine Figur? Der Koerper ist eine senkrechte Linie mit Radius.
+-- Gibt den Abstand entlang der Strecke zurueck.
 local function hitDistance(root: BasePart, humanoid: Humanoid, from: Vector3, to: Vector3, radius: number): number?
-	local feet = root.Position.Y - root.Size.Y / 2 - humanoid.HipHeight
-	if from.Y < feet or from.Y > feet + 5.5 then return nil end -- druebergesprungen
-	local center = Vector3.new(root.Position.X, from.Y, root.Position.Z)
+	local feet = root.Position - Vector3.yAxis * (root.Size.Y / 2 + humanoid.HipHeight)
+	local bottom = feet + Vector3.yAxis * Config.Body.Bottom
+	local height = Config.Body.Top - Config.Body.Bottom
+
+	-- Die zwei Punkte suchen, an denen sich Flugbahn und Koerperlinie am naechsten sind.
 	local path = to - from
-	local along = math.clamp((center - from):Dot(path) / math.max(path:Dot(path), 1e-6), 0, 1)
-	if (from + path * along - center).Magnitude > radius then return nil end
+	local length2 = math.max(path:Dot(path), 1e-6)
+	local offset = from - bottom
+	local flat2 = path.X * path.X + path.Z * path.Z
+	local along = if flat2 > 1e-6 then math.clamp(-(offset.X * path.X + offset.Z * path.Z) / flat2, 0, 1) else 0
+	local bodyY = math.clamp(offset.Y + path.Y * along, 0, height)
+	along = math.clamp((bottom + Vector3.yAxis * bodyY - from):Dot(path) / length2, 0, 1)
+	bodyY = math.clamp(offset.Y + path.Y * along, 0, height)
+
+	if (from + path * along - bottom - Vector3.yAxis * bodyY).Magnitude > radius then return nil end
 	return along * path.Magnitude
 end
 
@@ -58,11 +71,14 @@ local function simulateOne(part: BasePart, deltaTime: number)
 	local origin = part:GetAttribute("Origin") :: Vector3
 	local direction = part:GetAttribute("Direction") :: Vector3
 	if origin == nil or direction == nil then return end
-	local speed = part:GetAttribute("Speed") :: number
-	local travelled = math.max(0, (time() - (part:GetAttribute("FiredAt") :: number)) * speed)
-	local from = origin + direction * math.max(0, travelled - speed * deltaTime)
-	local to = origin + direction * travelled
-	part.CFrame = CFrame.lookAlong(to, direction)
+	local step = (part:GetAttribute("Speed") :: number) * deltaTime
+	local flown = math.max(0, (time() - (part:GetAttribute("FiredAt") :: number)) * (part:GetAttribute("Speed") :: number))
+	-- Das Ende startet am Auge, die Spitze ist eine Pfeillaenge weiter vorn.
+	local tip = flown + part.Size.Z
+	-- Am Anfang ab dem Auge pruefen, damit auch ganz nahe Gegner getroffen werden.
+	local from = origin + direction * (if flown < step * 1.5 then 0 else tip - step)
+	local to = origin + direction * tip
+	part.CFrame = CFrame.lookAlong(origin + direction * (tip - part.Size.Z / 2), direction)
 
 	-- Treffer entscheidet nur der Server.
 	if RunService:IsServer() then
@@ -81,13 +97,15 @@ local function simulateOne(part: BasePart, deltaTime: number)
 			end
 		end
 		if bestRoot then
+			bestRoot:SetAttribute("OutBy", ownerId)
+			bestRoot:SetAttribute("OutFrom", -direction)
 			bestRoot:SetAttribute("Out", "Pfeil")
 			part:SetAttribute("Removed", true)
 			return
 		end
 	end
 
-	if travelled >= (part:GetAttribute("Range") :: number) then
+	if tip >= (part:GetAttribute("Range") :: number) then
 		part:SetAttribute("Removed", true)
 	end
 end
