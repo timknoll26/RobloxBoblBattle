@@ -1,0 +1,129 @@
+--!strict
+-- Farben, Startplaetze und das Erscheinen der Figuren.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Config)
+local ArenaService = require(script.Parent.ArenaService)
+
+local SpawnService = {}
+
+function SpawnService.assignColor(player: Player)
+	local used = {}
+	for _, other in Players:GetPlayers() do
+		if other ~= player then
+			used[other:GetAttribute("ColorIndex") or 0] = true
+		end
+	end
+	local index = 1
+	while used[index] and index < #Config.Colors do
+		index += 1
+	end
+	player:SetAttribute("ColorIndex", index)
+	player:SetAttribute("Color", Config.Colors[index])
+end
+
+-- Verteilt count Figuren moeglichst weit auseinander.
+function SpawnService.points(count: number): { Vector3 }
+	local small = Config.Arena.SmallCount
+	local offset = math.random(0, small - 1)
+	local points = {}
+	for i = 0, math.min(count, small) - 1 do
+		local index = (offset + math.floor(i * small / math.min(count, small))) % small + 1
+		table.insert(points, ArenaService.smallIslandCenter(index))
+	end
+	for i = 1, count - small do -- ab dem siebten auf der Mittelinsel
+		table.insert(points, Vector3.new(if i % 2 == 1 then 8 else -8, 0, 0))
+	end
+	return points
+end
+
+-- Alle Figuren haben dieselbe Form, damit Treffer fair sind. Nur die Farbe ist anders.
+local function description(color: Color3): HumanoidDescription
+	local d = Instance.new("HumanoidDescription")
+	d.HeadColor = color:Lerp(Color3.new(1, 1, 1), 0.45)
+	d.TorsoColor = color
+	d.LeftArmColor = color
+	d.RightArmColor = color
+	d.LeftLegColor = color:Lerp(Color3.new(0, 0, 0), 0.25)
+	d.RightLegColor = d.LeftLegColor
+	return d
+end
+
+local function addBow(character: Model, root: BasePart)
+	local bow = Instance.new("Model")
+	bow.Name = "Bow"
+	for _, side in { -1, 0, 1 } do
+		local part = Instance.new("Part")
+		part.Name = "Holz"
+		part.Size = Vector3.new(1.5, 0.35, 0.35)
+		part.Color = Color3.fromRGB(110, 65, 30)
+		part.Material = Enum.Material.SmoothPlastic
+		part.Massless = true
+		part.CanCollide = false
+		part.CanTouch = false
+		part.CanQuery = false
+		part.CFrame = root.CFrame * CFrame.new(side * 1.3, 0.3, -1.9 + math.abs(side) * 0.4) * CFrame.Angles(0, math.rad(-35 * side), 0)
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = root
+		weld.Part1 = part
+		weld.Parent = part
+		part.Parent = bow
+	end
+	bow.Parent = character
+end
+
+function SpawnService.remove(player: Player)
+	local character = player.Character
+	player.Character = nil
+	if character then
+		character:Destroy()
+	end
+end
+
+-- Laedt eine neue Figur mit Bogen. Gibt false zurueck, wenn der Spieler inzwischen weg ist.
+function SpawnService.spawn(player: Player, position: Vector3, ammo: number, attackFrom: number): boolean
+	SpawnService.remove(player)
+	local ok, problem = pcall(function()
+		player:LoadCharacterWithHumanoidDescriptionAsync(description(player:GetAttribute("Color") or Color3.new(1, 1, 1)))
+	end)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not ok or character == nil or root == nil or humanoid == nil then
+		if player.Parent then
+			warn("Figur konnte nicht geladen werden:", player.Name, problem)
+		end
+		return false
+	end
+
+	humanoid.WalkSpeed = Config.Movement.WalkSpeed
+	humanoid.UseJumpPower = false
+	humanoid.JumpHeight = Config.Movement.JumpHeight
+	humanoid.AutoRotate = false -- die Figur schaut immer dorthin, wo man zielt
+
+	for name, value in {
+		Weapon = "Bogen",
+		Ammo = ammo,
+		AttackFrom = attackFrom,
+		UseHeld = false,
+		UseReadyAt = 0,
+		PushHeld = false,
+		PushReadyAt = 0,
+		PushedAt = 0,
+		KnockUntil = 0,
+		KnockVelocity = Vector3.zero,
+		Out = "",
+	} :: { [string]: any } do
+		root:SetAttribute(name, value)
+	end
+
+	addBow(character, root)
+	local standing = position + Vector3.yAxis * (humanoid.HipHeight + root.Size.Y / 2 + 0.2)
+	local look = if position.Magnitude > 1 then -position.Unit else Vector3.zAxis
+	character:PivotTo(CFrame.lookAlong(standing, look))
+	return true
+end
+
+return SpawnService
