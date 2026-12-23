@@ -1,0 +1,104 @@
+# Kontext: Wiedereinstieg ins Projekt
+
+Stand: 23.12.2026. Diese Datei ist für Tim und für Claude Code.
+
+## In einem Satz
+
+„Kombo-Inseln" (Arbeitstitel) ist ein Roblox-Spiel für 2 bis 8 Spieler: Man sammelt Waffen, verschmilzt sie, und der Letzte auf den Inseln gewinnt.
+
+## Wo wir stehen
+
+- **Etappe 1 ist spielbar:** Map, Kamera von oben, Laufen, Springen, Schubsen, Bogen, Rundenablauf.
+- **Tims Urteil:** Der starre Blick von oben fühlt sich nicht dynamisch an. Das Spiel soll eher ein kleiner Ego-Shooter werden, mit Höhen, Hindernissen und Nachladen.
+- **Nächster Schritt:** Die offenen Fragen oben in `TODO.md` klären, dann Schritt 1 bauen. Vom Umbau ist noch nichts programmiert.
+
+## So steigst du wieder ein
+
+1. Roblox Studio öffnen und den Ort „Mapplay26's Ort: 12232026_1" laden.
+2. In Studio im Assistant prüfen, ob der MCP-Server eingeschaltet ist.
+3. Claude Code im Projektordner starten und schreiben:
+
+```
+Lies KONTEXT.md, TODO.md und SPIELPLAN.md. Prüfe, ob du mit Roblox Studio
+verbunden bist und ob der Code dort zum Repo passt. Sag mir dann, was als
+Nächstes ansteht. Baue noch nichts, bis ich "Start" sage.
+```
+
+## Welche Datei wofür
+
+- `KONTEXT.md`: diese Übersicht
+- `TODO.md`: was als Nächstes kommt. Geht bei Widersprüchen vor.
+- `SPIELPLAN.md`: die ursprüngliche Spielidee mit allen Waffen und Etappen
+- `src/`: Kopie aller Skripte aus Studio
+
+## Regeln der Zusammenarbeit
+
+- Deutsch und einfach erklären. Tim entscheidet, Claude baut.
+- Immer nur einen Schritt bauen, selbst testen, dann auf Tims Okay warten.
+- Nichts bauen, was nicht geplant ist. Ideen vorschlagen ist erwünscht.
+- Alle Spielwerte stehen in `Config`.
+- Nach jedem sinnvollen Schritt committen und pushen. Das Repo war am 23.12.2026 öffentlich, also nichts Geheimes hochladen.
+
+## Wichtig: Studio und Repo sind nicht automatisch verbunden
+
+Das echte Spiel liegt im Roblox-Ort. `src/` ist eine Kopie, die Claude nach Änderungen aus Studio exportiert. Wer nur in `src/` etwas ändert, ändert das Spiel nicht.
+
+Nur im Ort und nicht in `src/` stehen:
+
+- `Workspace.AuthorityMode = Server`
+- `Players.CharacterAutoLoads = false`
+- Licht und Himmel: Mond und Sonne aus, Nebel und Effekte entfernt, Glanz auf 0
+- Bodenplatte und Startpunkt der Vorlage sind gelöscht. Die Inseln baut `ArenaService` beim Start, im Bearbeiten-Modus ist die Welt deshalb leer.
+
+Die Skripte `Client` und `Server` unter `Simulation` sind normale `Script`-Objekte mit `RunContext` Client beziehungsweise Server.
+
+## Aufbau des Codes
+
+```
+ReplicatedStorage/
+  Config              alle Spielwerte
+  Simulation/         läuft gleich auf Server und Client
+    init              Einstieg, legt auch die Eingaben an
+    Aim               Zielrichtung lesen und prüfen
+    PlayerMovement    Blickrichtung, Schubsen, Weggeschubst-Werden
+    Combat            Waffe benutzen
+    Projectile        Baustein für fliegende Geschosse und Treffer
+  Weapons/Bogen       eine Datei je Waffe
+ServerScriptService/
+  Main                startet alles
+  RoundService        Rundenablauf: Warten, Start, Kampf, Rundenende
+  SpawnService        Farben, Startplätze, Figuren
+  ArenaService        baut die Inseln, räumt auf
+StarterPlayerScripts/
+  Input, Camera, Hud, Effects
+```
+
+Zustände wie Munition oder Abklingzeiten stehen als Attribute am `HumanoidRootPart`.
+
+## Was wir gelernt haben
+
+- **Server Authority funktioniert.** Der Ausweichplan aus dem Spielplan wird bisher nicht gebraucht.
+- **`Player.ReplicationFocus` schaltet die Vorhersage der eigenen Figur ab.** Darum ist es nur gesetzt, solange jemand keine Figur hat.
+- **Ein Schubs darf nicht sofort wirken.** Sonst ruckt das Opfer etwa 10 Studs auf einmal. Mit 0,15 Sekunden Verzögerung und weichem Anlauf gab es im Test keinen Ruck mehr.
+- **Geschosse** werden aus Startpunkt, Richtung und Abschusszeit berechnet. So sind sie überall gleich. Treffer entscheidet nur der Server.
+- **In der Simulation verboten:** `Destroy()`, `task.wait()`, `math.random()`, `tick()`. Stattdessen Attribute und `time()`.
+- **Ist das Studio-Fenster minimiert,** bleiben Bildschirmfotos dunkel.
+- **Nicht gespeicherte Änderungen gehen verloren,** wenn Studio neu lädt. Das ist schon einmal passiert, also früh speichern.
+- **Die Meldung zu `rbxassetid://203785492`** in der Ausgabe erscheint bei jedem Start. Die Ursache ist nicht geklärt, einen Schaden haben wir nicht bemerkt.
+
+## Was der Ego-Umbau im Code betrifft
+
+- `Camera`, `Input`, `Hud`: neue Sicht, Blick mit der Maus, Fadenkreuz
+- `Aim`: liefert bisher nur eine waagerechte Richtung
+- `Bogen` und `Projectile`: feste Flughöhe, einfache Trefferprüfung, keine Hindernisse
+- `ArenaService`, `SpawnService`, `Effects`: gehen davon aus, dass jeder Boden auf Höhe 0 liegt
+- `Combat`: erlaubt Schießen nur über Höhe 0 und kennt kein Nachladen
+
+Rundenablauf und Schubs-Technik können weitgehend bleiben.
+
+## So wurde getestet
+
+- **Allein:** Play in Studio, mit simulierten Tasten und Mausklicks.
+- **Zu zweit:** `StudioTestService:ExecuteMultiplayerTestAsync(2, ...)` mit zwei automatischen Testspielern. Die Verzögerung wurde über `settings().Network` auf je 50 ms hin und zurück gestellt, gemessen wurden etwa 100 ms Ping. Danach wieder auf 0 stellen.
+- **Ergebnis:** Zehn Runden ohne Fehler, beide sahen alle Ausfälle an denselben Stellen.
+- Die Testskripte waren vorübergehend und sind nicht im Repo. Für den nächsten Test müssen sie neu geschrieben werden.
