@@ -23,7 +23,9 @@ end
 
 function Bogen.use(player: Player, root: BasePart, direction: Vector3, now: number, lucky: boolean)
 	-- Vom Auge aus, damit der Pfeil durch das Fadenkreuz startet.
-	local origin = root.Position + Vector3.yAxis * Config.Camera.EyeHeight
+	local humanoid = root.Parent and root.Parent:FindFirstChildOfClass("Humanoid")
+	local sliding = humanoid ~= nil and (humanoid:GetAttribute("SlideSpeed") or 0) > 0
+	local origin = root.Position + Vector3.yAxis * (Config.Camera.EyeHeight - (if sliding then Config.Slide.EyeDrop else 0))
 	Projectile.fire(player, origin, direction, {
 		Speed = Config.Bow.MinSpeed + (Config.Bow.MaxSpeed - Config.Bow.MinSpeed) * Bogen.draw(root, now),
 		Gravity = if lucky then 0 else Config.Bow.Gravity,

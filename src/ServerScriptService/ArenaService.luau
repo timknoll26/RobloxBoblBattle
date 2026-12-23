@@ -1,6 +1,7 @@
 --!strict
 -- Baut die Map und raeumt zwischen den Runden auf.
--- In der Mitte liegt die grosse Insel (Hoehe 0), drumherum acht Startinseln auf verschiedenen Hoehen.
+-- In der Mitte liegt die grosse Insel (Hoehe 0), drumherum acht Startinseln auf verschiedenen Hoehen,
+-- dazwischen kleinere Zwischeninseln. Unter der Map ist nichts, nur Himmel.
 -- Jede Insel ist mit normalem Sprung, Rampe oder Plattform erreichbar. Sprint-Spruenge sind Abkuerzungen.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,7 +26,7 @@ local PAD = Color3.fromRGB(255, 80, 200)
 
 type Spot = { Center: Vector3, Radius: number }
 
-local folder: Folder
+local folder: Model
 local movers: Folder
 local bridges: { [Part]: Vector3 } = {} -- mit normaler Groesse
 local surprisePads: { Part } = {}
@@ -138,11 +139,14 @@ local function stones(a: Spot, b: Spot, count: number, size: number)
 	end
 end
 
--- Steg, der bei a anfaengt und eine Luecke laesst, die nur mit Sprint zu schaffen ist.
-local function sprintJump(a: Spot, b: Spot, gap: number)
+-- Steg, Luecke, Stein in der Mitte, Luecke, Steg. Die Luecken sind nur mit Sprint zu schaffen.
+local function sprintJumps(a: Spot, b: Spot, gap: number)
 	local from, to, direction = edges(a, b, 0)
-	local length = Vector3.new(to.X - from.X, 0, to.Z - from.Z).Magnitude
-	plank("Steg", from - direction, from + direction * (length - gap), 5, SPRINT)
+	local flatTo = Vector3.new(to.X, from.Y, to.Z)
+	local pier = ((flatTo - from).Magnitude - gap * 2 - 7) / 2
+	plank("Steg", from - direction, from + direction * pier, 6, SPRINT)
+	plank("Steg", to + direction, to - direction * pier, 6, SPRINT)
+	block("Sprintstein", CFrame.lookAlong((from + to) / 2 - UP * 2, direction), Vector3.new(8, 2, 7), SPRINT)
 end
 
 -- Buckelbruecke: abwechselnd hoch und runter
@@ -156,99 +160,116 @@ local function bumps(a: Spot, b: Spot, width: number, count: number, height: num
 	end
 end
 
+-- Faehrt zwischen den Inseln hin und her und steigt dabei mit an.
+local function ferry(a: Spot, b: Spot, size: number)
+	local from, to, direction = edges(a, b, 0)
+	local length = Vector3.new(to.X - from.X, 0, to.Z - from.Z).Magnitude
+	local travel = length / 2 - size / 2 - 6 -- so nah kommt sie dem Rand: 6 Studs
+	local climb = (to.Y - from.Y) / 2 * travel / (length / 2)
+	mover("Faehre", CFrame.lookAlong((from + to) / 2, direction), Vector3.new(size, 1.5, size), direction * travel + UP * climb)
+end
+
+-- Faehrt auf der Stelle hoch und runter. Stege auf beiden Seiten, wenn der Weg zu weit ist.
+local function lift(a: Spot, b: Spot, size: number)
+	local from, to, direction = edges(a, b, 0)
+	local length = Vector3.new(to.X - from.X, 0, to.Z - from.Z).Magnitude
+	mover("Aufzug", CFrame.lookAlong((from + to) / 2, direction), Vector3.new(size, 1.5, size), UP * (to.Y - from.Y) / 2)
+	local pier = (length - size) / 2 - 5.5
+	if pier > 1 then
+		plank("Steg", from - direction, from + direction * pier, 6, WOOD)
+		plank("Steg", to + direction, to - direction * pier, 6, WOOD)
+	end
+end
+
+local function spotAt(degrees: number, distance: number, height: number, radius: number): Spot
+	local angle = math.rad(degrees)
+	return { Center = Vector3.new(math.cos(angle) * distance, height, math.sin(angle) * distance), Radius = radius }
+end
+
 local function spot(index: number): Spot
 	local arena = Config.Arena
-	local angle = (index - 1) / #arena.Heights * math.pi * 2
-	local center = Vector3.new(math.cos(angle) * arena.RingRadius, arena.Heights[index], math.sin(angle) * arena.RingRadius)
-	return { Center = center, Radius = ISLAND }
+	return spotAt((index - 1) / #arena.Heights * 360, arena.RingRadius, arena.Heights[index], ISLAND)
 end
 
 -- Blick zur Mitte: vorn ist innen, hinten ist der Rand nach draussen.
-local function islandFrame(index: number): CFrame
-	local center = spot(index).Center
+local function inwards(center: Vector3): CFrame
 	return CFrame.lookAlong(center, -Vector3.new(center.X, 0, center.Z).Unit)
 end
 
--- Startplatz am aeusseren Rand, hinter der Deckung.
+-- Startplatz hinter der Deckung, mit Abstand zum Rand.
 function ArenaService.spawnPoint(index: number): Vector3
-	return (islandFrame(index) * CFrame.new(0, 0, 5.5)).Position
+	return (inwards(spot(index).Center) * CFrame.new(0, 0, 8)).Position
 end
 
 local function buildMiddle(middle: Spot)
 	island("Mitte", middle, GRASS)
 	-- Grosser Huegel, genau in der Verlaengerung der langen Rutschbahn
-	hill(CFrame.lookAlong(Vector3.zero, Vector3.zAxis), 9, 9, 5, 3.5, GRASS_SMALL)
+	hill(CFrame.lookAlong(Vector3.zero, Vector3.zAxis), 13, 13, 8, 5, GRASS_SMALL)
 	for _, side in { -1, 1 } do
-		hill(CFrame.lookAlong(Vector3.new(11 * side, 0, 0), Vector3.xAxis), 7, 5, 1, 1.6, GRASS_SMALL)
+		hill(CFrame.lookAlong(Vector3.new(17.5 * side, 0, 0), Vector3.xAxis), 10, 7, 3, 2.4, GRASS_SMALL)
 	end
 	for i = 0, 3 do
-		local turn = CFrame.Angles(0, math.rad(45 + i * 90), 0)
-		block("Mauer", turn * CFrame.new(0, 0, -11.5), Vector3.new(6, 5, 1.5), WALL)
-		block("Saeule", CFrame.Angles(0, math.rad(22 + i * 90), 0) * CFrame.new(0, 0, -14.5), Vector3.new(2, 8, 2), STONE)
-	end
-	for _, degrees in { 112, 292 } do
-		local angle = math.rad(degrees)
-		pad(CFrame.new(math.cos(angle) * 15, 0, math.sin(angle) * 15))
+		block("Mauer", CFrame.Angles(0, math.rad(45 + i * 90), 0) * CFrame.new(0, 0, -20), Vector3.new(14, 9, 2), WALL)
+		for _, offset in { 34, 56 } do
+			block("Saeule", CFrame.Angles(0, math.rad(offset + i * 90), 0) * CFrame.new(0, 0, -25.5), Vector3.new(4, 14, 4), STONE)
+		end
 	end
 end
 
 local function buildCover(index: number)
-	local frame = islandFrame(index)
-	block("Mauer", frame * CFrame.new(0, 0, -2), Vector3.new(6, 6.5, 1.5), WALL)
+	local frame = inwards(spot(index).Center)
+	block("Mauer", frame * CFrame.new(0, 0, -1), Vector3.new(11, 9, 2), WALL)
 	for _, side in { -1, 1 } do
-		block("Kiste", frame * CFrame.new(4.4 * side, 0, 3.3), Vector3.new(3, 6.5, 3), WOOD)
+		block("Kiste", frame * CFrame.new(6.5 * side, 0, 6), Vector3.new(5, 9, 5), WOOD)
 	end
+	block("Fels", frame * CFrame.new(if index % 2 == 0 then 6.5 else -6.5, 0, -7) * CFrame.Angles(0, 0.6, 0), Vector3.new(4.5, 5, 4.5), STONE)
 end
 
 local function buildConnections(middle: Spot, spots: { Spot })
-	-- Von der Mitte nach aussen
-	sprintJump(middle, spots[1], 14)
-	stones(middle, spots[2], 1, 9)
-	ramp(spots[3], middle, 8, GRASS_SMALL) -- lange Rutschbahn
-	bridge(middle, spots[5], 4)
-	sprintJump(middle, spots[6], 13)
-	bumps(middle, spots[8], 8, 3, 1.2)
-	do
-		local from, to, direction = edges(middle, spots[4], 0)
-		mover("Faehre", CFrame.lookAlong((from + to) / 2, direction), Vector3.new(8, 1.5, 8), direction * 5)
-	end
-	do
-		local from, to, direction = edges(middle, spots[7], 0)
-		mover("Aufzug", CFrame.lookAlong((from + to) / 2, direction), Vector3.new(10, 1.5, 10), UP * (to.Y - from.Y) / 2)
-	end
+	-- Von der Mitte zu den Startinseln
+	sprintJumps(middle, spots[1], 16.5)
+	stones(middle, spots[2], 3, 7.5)
+	ramp(spots[3], middle, 10, GRASS_SMALL) -- lange Rutschbahn
+	ferry(middle, spots[4], 10)
+	bridge(middle, spots[5], 4.5)
+	sprintJumps(middle, spots[6], 15.5)
+	lift(middle, spots[7], 12)
+	bumps(middle, spots[8], 9, 5, 1.7)
 
 	-- Rundherum von Insel zu Insel
-	stones(spots[1], spots[2], 1, 6)
-	stones(spots[2], spots[3], 1, 6)
-	sprintJump(spots[3], spots[4], 15.3)
-	ramp(spots[4], spots[5], 7, GRASS_SMALL)
-	bridge(spots[5], spots[6], 3.5)
-	do
-		local from, to, direction = edges(spots[6], spots[7], 0)
-		mover("Faehre", CFrame.lookAlong((from + to) / 2, direction), Vector3.new(7, 1.5, 7), direction * 3)
-	end
-	sprintJump(spots[7], spots[8], 15)
-	stones(spots[8], spots[1], 1, 6)
+	stones(spots[1], spots[2], 3, 7)
+	stones(spots[2], spots[3], 3, 7)
+	sprintJumps(spots[3], spots[4], 17.5)
+	ramp(spots[4], spots[5], 9, GRASS_SMALL)
+	bridge(spots[5], spots[6], 4)
+	ferry(spots[6], spots[7], 9)
+	sprintJumps(spots[7], spots[8], 17)
+	stones(spots[8], spots[1], 3, 7)
 end
 
-local function buildBackground()
-	-- Blaue Flaeche weit unten, nur als Hintergrund. Abgestuerzte sind lange vorher raus.
-	local background = Instance.new("Part")
-	background.Size = Vector3.new(1500, 1, 1500)
-	background.Position = Vector3.new(0, -150, 0)
-	background.CanCollide = false
-	background.CanTouch = false
-	background.CanQuery = false
-	background.CastShadow = false
-	-- Viel groesser zeichnen, sonst sieht man in der Ego-Sicht die Kanten am Horizont.
-	local stretch = Instance.new("BlockMesh")
-	stretch.Scale = Vector3.new(40, 1, 40)
-	stretch.Parent = background
-	setup(background, "Hintergrund", Color3.fromRGB(45, 120, 190))
+-- Zwischeninseln in den Luecken zwischen den Wegen
+local function buildInner(middle: Spot)
+	local function add(name: string, place: Spot): Spot
+		island(name, place, GRASS)
+		block("Mauer", inwards(place.Center), Vector3.new(place.Radius, 8, 2), WALL)
+		return place
+	end
+	stones(middle, add("Zwischen1", spotAt(22.5, 62, 5, 10)), 1, 7.5)
+	lift(middle, add("Zwischen2", spotAt(112.5, 62, 15, 10)), 11)
+	stones(middle, add("Zwischen3", spotAt(202.5, 62, 2.5, 10)), 1, 7.5)
+	ramp(add("Zwischen4", spotAt(292.5, 62, 10.5, 10)), middle, 8, GRASS_SMALL)
+
+	-- Ausguck: nur mit Anlauf ueber das Sprungfeld zu erreichen
+	for i, degrees in { 67.5, 247.5 } do
+		add("Ausguck" .. i, spotAt(degrees, 57, 12, 8))
+		pad(inwards(spotAt(degrees, 26, 0, 0).Center))
+	end
 end
 
 function ArenaService.build()
-	folder = Instance.new("Folder")
+	-- Immer ganz geladen, damit niemand ueber fehlenden Boden laeuft.
+	folder = Instance.new("Model")
+	folder.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	folder.Name = "Arena"
 	movers = Instance.new("Folder")
 	movers.Name = "Beweglich"
@@ -262,11 +283,11 @@ function ArenaService.build()
 		island("Insel" .. index, spots[index], GRASS_SMALL)
 		buildCover(index)
 		if index % 2 == 0 then
-			table.insert(surprisePads, pad(islandFrame(index) * CFrame.new(-4, 0, -6)))
+			table.insert(surprisePads, pad(inwards(spots[index].Center) * CFrame.new(-6, 0, -8)))
 		end
 	end
 	buildConnections(middle, spots)
-	buildBackground()
+	buildInner(middle)
 	folder.Parent = Workspace
 end
 

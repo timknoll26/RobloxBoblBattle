@@ -36,7 +36,8 @@ end
 -- Boden unter den Fuessen. Wer gerade abspringt, steht nicht mehr.
 local function floorBelow(humanoid: Humanoid, root: BasePart): RaycastResult?
 	local floor = Ground.cast(root.Position, Vector3.yAxis * -(root.Size.Y / 2 + humanoid.HipHeight + 0.7))
-	if floor and root.AssemblyLinearVelocity:Dot(floor.Normal) > 8 then return nil end
+	-- Auf dem Aufzug zaehlt nur das Tempo gegenueber der Plattform.
+	if floor and (root.AssemblyLinearVelocity - floor.Instance.AssemblyLinearVelocity):Dot(floor.Normal) > 8 then return nil end
 	return floor
 end
 

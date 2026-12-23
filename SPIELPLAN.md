@@ -29,7 +29,7 @@ Stand: 23.12.2026. Dieser Plan ist für Claude Code geschrieben. Tim entscheidet
 2. Alle 3 Sekunden erscheint irgendwo ein Gegenstand. Man sammelt ihn durch Drüberlaufen ein.
 3. Ein tödlicher Treffer oder ein Sturz, und du bist raus und wirst zum Geist.
 4. Manche Runden haben eine Überraschung: Sprungfelder, Turbo-Plattformen oder schmale Brücken. Sie wird vor dem Start angesagt.
-5. Ab Etappe 2 bröckeln die Inseln nach 60 Sekunden von außen nach innen weg. Nach spätestens 90 Sekunden ist nur noch die Mitte übrig, die dann langsam schrumpft. Bis dahin endet eine Runde nach 90 Sekunden unentschieden.
+5. Ab Etappe 2 bröckeln die Inseln nach 60 Sekunden von außen nach innen weg. Nach spätestens 90 Sekunden ist nur noch die Mitte übrig, die dann langsam schrumpft. Bis dahin endet eine Runde nach 120 Sekunden unentschieden.
 6. Der Letzte gewinnt die Runde. Sterben die Letzten gleichzeitig, bekommt niemand einen Punkt. Nach 4 Sekunden geht es weiter.
 
 **Match-Sieg:** 5 Rundensiege bei 2 bis 4 Figuren, 3 Rundensiege bei 5 bis 8. Die Zahl wird beim Matchstart festgelegt.
@@ -136,12 +136,12 @@ Regel für faire Treffer: Jede tödliche Waffe muss man kommen sehen (Flugzeit, 
 
 ## 5. Map
 
-Eine feste Map: eine große Insel in der Mitte (Durchmesser 36 Studs, Höhe 0) und acht Startinseln im Kreis (Durchmesser 20 Studs) auf Höhen von 0 bis 12. Unten ist Leere, wer fällt, ist raus.
+Eine feste Map: eine große Insel in der Mitte (Durchmesser 60 Studs, Höhe 0), acht Startinseln im Kreis (Durchmesser 28 Studs) auf Höhen von 0 bis 20 und sechs kleinere Zwischeninseln. Unten ist nur Himmel, wer fällt, ist raus.
 
-- **Normale Wege:** Trittsteine, Brücken, Rampen, zwei Fähren und ein Aufzug. Damit erreicht man jede Insel ohne Sprint.
+- **Normale Wege:** Trittsteine, Brücken, Rampen, zwei Fähren und zwei Aufzüge. Damit erreicht man jede Insel ohne Sprint.
 - **Orange Stege:** Diese vier Sprünge schafft man nur mit Sprint. Es sind Abkürzungen, zwei davon gehen nur bergab.
 - **Rutschen:** lange Bahn von der höchsten Insel in die Mitte, eine zweite Rampe, eine Buckelbrücke und Hügel auf der Mittelinsel.
-- **Pinke Felder** schleudern nach oben.
+- **Pinke Felder** schleudern nach oben. Mit Anlauf kommt man so auf die beiden Ausgucke.
 - **Deckung:** Mauern, Kisten und Säulen. Kein Startplatz sieht einen anderen.
 
 Eine zweite Map kommt erst, wenn die erste Spaß macht.

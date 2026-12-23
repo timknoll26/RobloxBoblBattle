@@ -62,6 +62,37 @@ local hand = piece("Hand", Vector3.new(0.34, 0.34, 0.34), Color3.new(1, 1, 1))
 offsets[hand] = CFrame.new(0.03, -0.05, 0.08)
 local pullHand = piece("Zughand", Vector3.new(0.2, 0.2, 0.2), Color3.new(1, 1, 1))
 
+-- Beim Rutschen sieht man die eigenen Beine nach vorn gestreckt.
+local legs = Instance.new("Model")
+legs.Name = "RutschBeine"
+local LEGS = {
+	{ Size = Vector3.new(0.45, 0.45, 2.2), Place = CFrame.new(-0.4, -1.45, -2.9) },
+	{ Size = Vector3.new(0.45, 0.45, 2.2), Place = CFrame.new(0.4, -1.4, -2.6) * CFrame.Angles(math.rad(4), 0, 0) },
+	{ Size = Vector3.new(0.5, 0.65, 0.35), Place = CFrame.new(-0.4, -1.33, -4.15) },
+	{ Size = Vector3.new(0.5, 0.65, 0.35), Place = CFrame.new(0.4, -1.2, -3.85) },
+}
+local legParts: { Part } = {}
+for index, leg in LEGS do
+	local part = piece("Bein", leg.Size, Color3.new(1, 1, 1))
+	offsets[part] = nil
+	part.Parent = legs
+	legParts[index] = part
+end
+
+local function showLegs(camera: Camera, humanoid: Humanoid?, color: Color3)
+	if humanoid == nil or (humanoid:GetAttribute("SlideSpeed") or 0) <= 0 then
+		legs.Parent = nil
+		return
+	end
+	local direction = humanoid:GetAttribute("SlideDirection") or camera.CFrame.LookVector
+	local frame = CFrame.lookAlong(camera.CFrame.Position, direction)
+	for index, part in legParts do
+		part.Color = color:Lerp(Color3.new(0, 0, 0), if index > 2 then 0.55 else 0.25)
+		part.CFrame = frame * LEGS[index].Place
+	end
+	legs.Parent = camera
+end
+
 -- draw: 0 = Sehne gerade, 1 = ganz aufgezogen
 local function bend(draw: number)
 	local nock = Vector3.new(0, 0, 0.45 + 0.5 * draw)
@@ -89,6 +120,7 @@ RunService:BindToRenderStep("WeaponView", Enum.RenderPriority.Camera.Value + 3, 
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if root == nil or camera.CameraType ~= Enum.CameraType.Custom or root:GetAttribute("Weapon") ~= "Bogen" then
 		view.Parent = nil
+		legs.Parent = nil
 		return
 	end
 
@@ -96,6 +128,7 @@ RunService:BindToRenderStep("WeaponView", Enum.RenderPriority.Camera.Value + 3, 
 	arrow.Color = if root:GetAttribute("Lucky") then Config.LuckyColor else color
 	hand.Color = color
 	pullHand.Color = color
+	showLegs(camera, character and character:FindFirstChildOfClass("Humanoid"), color)
 
 	local now = time()
 	local readyAt = root:GetAttribute("UseReadyAt") or 0

@@ -5,33 +5,33 @@ return {
 	Round = {
 		MinPlayers = 2,
 		StartTime = 3, -- so lange kann man nach dem Start noch nicht angreifen
-		MaxTime = 90, -- danach unentschieden
+		MaxTime = 120, -- danach unentschieden
 		EndTime = 4, -- Pause zwischen zwei Runden
 	},
 
 	Arena = {
-		MainRadius = 18, -- Insel in der Mitte
-		IslandRadius = 10,
-		RingRadius = 52, -- so weit sind die acht Inseln von der Mitte weg
-		Heights = { 0, 6, 12, 6, 0, 3, 8, 4 }, -- Hoehe jeder Insel im Kreis, die Mitte liegt auf 0
+		MainRadius = 30, -- Insel in der Mitte
+		IslandRadius = 14,
+		RingRadius = 95, -- so weit sind die acht Inseln von der Mitte weg
+		Heights = { 0, 10, 20, 10, 0, 5, 14, 7 }, -- Hoehe jeder Insel im Kreis, die Mitte liegt auf 0
 		Thickness = 4,
-		OverviewRadius = 64, -- das muss von oben ins Bild passen
+		OverviewRadius = 112, -- das muss von oben ins Bild passen
 		KillY = -25, -- tiefer heisst: abgestuerzt
 		NoShootY = -3, -- wer tiefer faellt, kann nicht mehr schiessen
 		PadSpeed = 108, -- so schnell schiesst ein Sprungfeld nach oben
 		PadCooldown = 0.5,
-		MoverPeriod = 7, -- so lange braucht eine Plattform hin und zurueck
+		MoverPeriod = 8, -- so lange braucht eine Plattform hin und zurueck
 	},
 
 	Surprise = { -- zufaellige Besonderheit einer Runde
 		Chance = 0.5,
-		TurboPeriod = 3.5,
+		TurboPeriod = 4.5,
 		NarrowWidth = 1.6, -- so schmal werden die Bruecken
 	},
 
 	Camera = { -- Ego-Sicht
 		FieldOfView = 75,
-		MouseSpeed = 0.12, -- 1 waere das normale Roblox-Tempo
+		MouseSpeed = 0.33, -- von Tim eingestellt; 1 waere das normale Roblox-Tempo
 		SprintFieldOfView = 84, -- weiterer Blick beim Sprinten und Rutschen
 		EyeHeight = 1.5, -- ueber der Mitte der Figur; von hier fliegen auch die Pfeile los
 	},
@@ -60,6 +60,7 @@ return {
 		MinTime = 0.25,
 		Cooldown = 0.7,
 		Lower = 1.3, -- so viel flacher ist man
+		EyeDrop = 1.6, -- so viel tiefer ist der Blick zusaetzlich, knapp ueber dem Boden
 		MaxJumpSpeed = 36, -- Tempo, das ein Sprung aus dem Rutschen hoechstens mitnimmt
 		PushFactor = 1.4, -- Schubs aus dem Rutschen wirft weiter
 	},

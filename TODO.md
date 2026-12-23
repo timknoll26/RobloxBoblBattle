@@ -4,10 +4,11 @@ Stand: 23.12.2026. **Schritt 1 bis 4 und das Movement sind gebaut und automatisc
 
 ## Das soll Tim testen
 
-- [ ] Maustempo: 40 % und 12 % haben nie gewirkt, Tim spielte immer mit vollem Tempo. Jetzt wirken 12 %. Mit J und K im Studio einstellen, dann festen Wert eintragen und Testhilfe entfernen.
+- [x] Maustempo: 0,33, von Tim eingestellt (zwischen 0,27 und 0,40). Die Testhilfe ist ausgebaut.
+- [ ] Fühlt sich das Rutschen mit der tieferen Kamera und den sichtbaren Beinen echt an?
 - [ ] Mit echter Maus zielen. In den Tests drehte ein Skript den Blick.
 - [ ] Fühlen sich Sprint, Rutschen und die orangen Sprünge gut an?
-- [ ] Ist die Map groß genug, und sind 90 Sekunden pro Runde passend?
+- [ ] Ist die Map groß genug, und sind 120 Sekunden pro Runde passend?
 - [ ] Passt die Ladezeit von 2 Sekunden?
 - [ ] Soll ein Treffer weiter genügen?
 - [ ] `etappe-1.rbxl` vom alten Stand speichern, falls gewünscht. Der alte Code liegt in Git unter `etappe-1`, ältere Fassungen des Orts stehen im Versionsverlauf bei Roblox.
@@ -73,9 +74,9 @@ Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwa
 
 ## Schritt 2: Map mit Höhen und Hindernissen (gebaut)
 
-- [x] Mittelinsel und acht Startinseln auf Höhen von 0 bis 12. Jede ist ohne Sprint erreichbar.
+- [x] Mittelinsel und acht Startinseln auf Höhen von 0 bis 20. Auf der ersten, kleineren Map war jede ohne Sprint erreichbar. Seit 23.12.2026 ist die Map fast doppelt so breit, mit sechs Zwischeninseln, höheren Mauern und ohne grauen Boden darunter.
 - [x] Vier orange Stege, die man nur mit Sprint schafft. Im Test fiel man gehend jedes Mal, mit Sprint klappte es jedes Mal.
-- [x] Drei bewegliche Plattformen: zwei Fähren und ein Aufzug.
+- [x] Vier bewegliche Plattformen: zwei Fähren und zwei Aufzüge. Steckende Pfeile fahren mit.
 - [x] Unebenes zum Rutschen: lange Rutschbahn, zweite Rampe, Buckelbrücke, Hügel in der Mitte.
 - [x] Zwei Sprungfelder in der Mitte, vier weitere als Überraschung.
 - [x] Deckung: Mauern, Kisten, Säulen.
@@ -83,7 +84,7 @@ Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwa
 - [x] Kein Startplatz sieht einen anderen (alle Paare per Skript geprüft).
 - [x] Startplätze, Sturzgrenze und Schussgrenze an die Höhen angepasst.
 - [x] Runden-Überraschungen.
-- [ ] Prüfen, dass man sich nirgends dauerhaft verstecken oder hängen bleiben kann. In den Tests blieb kein Testspieler hängen, gezielt gesucht wurde nicht. Eine Runde endet spätestens nach 90 Sekunden.
+- [ ] Prüfen, dass man sich nirgends dauerhaft verstecken oder hängen bleiben kann. In den Tests blieb kein Testspieler hängen, gezielt gesucht wurde nicht. Eine Runde endet spätestens nach 120 Sekunden.
 
 ## Movement: Sprint und Slide (gebaut)
 
@@ -127,3 +128,7 @@ Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwa
 - [ ] Gegnerische Pfeile erscheinen bei 100 ms Verzögerung erst etwa 14 Studs vor dem Schützen. Inzwischen warnt das leuchtende Spannen vorher. Neu bewerten, wenn Tim gegen echte Gegner gespielt hat.
 - [x] Über Pfeile springen: gezielt getestet, funktioniert.
 - [x] Mit mehr als zwei Spielern testen: drei und vier. Fünf bis acht sind noch offen.
+
+## Ganz zum Schluss
+
+- [ ] Alle Sprünge und Wege der fertigen Map einmal durchtesten, nicht nach jeder Änderung (Tim, 23.12.2026). Dabei besonders: Die orangen Lücken sollen nur mit Sprint zu schaffen sein. Sie wurden zuletzt verbreitert und die Hindernisse vergrößert, beides ist ungetestet.

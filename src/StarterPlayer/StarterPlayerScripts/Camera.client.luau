@@ -34,8 +34,9 @@ end
 
 -- Maus langsamer machen: Die Roblox-Kamera dreht mit vollem Tempo, wir uebernehmen davon nur einen Teil.
 -- Vector2Scale am MouseBinding zu aendern hat keine Wirkung (gemessen: immer 0,5 Grad je Pixel).
-local speed = Config.Camera.MouseSpeed
+local speed: number = Config.Camera.MouseSpeed
 local lastLook: Vector3? = nil
+local eyeDrop = 0 -- beim Rutschen sinkt der Blick bis knapp ueber den Boden
 
 local function slowDown(camera: Camera)
 	local look = camera.CFrame.LookVector
@@ -50,53 +51,6 @@ local function slowDown(camera: Camera)
 	end
 	lastLook = camera.CFrame.LookVector
 end
-
-task.spawn(function()
-	-- Nur im Studio: Tempo mit J und K einstellen und messen, was wirklich ankommt.
-	if not RunService:IsStudio() then return end
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "MausTest"
-	gui.ResetOnSpawn = false
-	local text = Instance.new("TextLabel")
-	text.Position = UDim2.fromOffset(12, 60)
-	text.Size = UDim2.fromOffset(330, 50)
-	text.BackgroundTransparency = 0.4
-	text.BackgroundColor3 = Color3.new(0, 0, 0)
-	text.TextColor3 = Color3.new(1, 1, 1)
-	text.TextSize = 16
-	text.Parent = gui
-	gui.Parent = player:WaitForChild("PlayerGui")
-
-	UserInputService.InputBegan:Connect(function(input)
-		if input.KeyCode == Enum.KeyCode.J then
-			speed /= 1.5
-		elseif input.KeyCode == Enum.KeyCode.K then
-			speed *= 1.5
-		else
-			return
-		end
-		print(string.format("[Maus] Tempo jetzt %.5f", speed))
-	end)
-
-	local source = "-"
-	UserInputService.InputChanged:Connect(function(input)
-		source = input.UserInputType.Name .. "/" .. input.KeyCode.Name
-	end)
-	local pixels, degrees, since = 0, 0, os.clock()
-	local last = workspace.CurrentCamera.CFrame.LookVector
-	RunService.RenderStepped:Connect(function()
-		local look = workspace.CurrentCamera.CFrame.LookVector
-		pixels += UserInputService:GetMouseDelta().Magnitude
-		degrees += math.deg(look:Angle(last))
-		last = look
-		if os.clock() - since < 1 then return end
-		text.Text = string.format("Maus-Tempo %.5f  (J langsamer, K schneller)\n%.0f Pixel, %.0f Grad pro Sekunde", speed, pixels, degrees)
-		if degrees > 1 then
-			print(string.format("[Maus] Tempo %.5f: %.0f Pixel, %.0f Grad, %s, %s", speed, pixels, degrees, source, workspace.CurrentCamera.CameraType.Name))
-		end
-		pixels, degrees, since = 0, 0, os.clock()
-	end)
-end)
 
 local shownRoot: BasePart? = nil
 local overviewSince: number? = nil
@@ -140,7 +94,10 @@ RunService:BindToRenderStep("ArenaCamera", Enum.RenderPriority.Camera.Value + 1,
 		else
 			slowDown(camera)
 		end
-		local fast = humanoid:GetAttribute("Sprinting") or (humanoid:GetAttribute("SlideSpeed") or 0) > 0
+		local sliding = (humanoid:GetAttribute("SlideSpeed") or 0) > 0
+		eyeDrop += ((if sliding then Config.Slide.EyeDrop else 0) - eyeDrop) * math.min(1, deltaTime * 14)
+		camera.CFrame -= Vector3.yAxis * eyeDrop
+		local fast = humanoid:GetAttribute("Sprinting") or sliding
 		local wanted = if fast then Config.Camera.SprintFieldOfView else Config.Camera.FieldOfView
 		camera.FieldOfView += (wanted - camera.FieldOfView) * math.min(1, deltaTime * 10)
 		return

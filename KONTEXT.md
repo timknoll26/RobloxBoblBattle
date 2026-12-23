@@ -13,7 +13,7 @@ Stand: 23.12.2026. Diese Datei ist für Tim und für Claude Code.
 - **Entschieden:** Alle spielen in der Ego-Sicht, ein Treffer genügt erst einmal, nachladbare Waffen behält man, der Vorrat ist unbegrenzt.
 - **Schritt 1 bis 4 und das Movement sind gebaut** und mit automatischen Spielern getestet.
 - **Offene Fragen** entscheidet Claude so, dass es mehr Spaß macht und etwas Zufall hineinkommt (Tims Auftrag). Die Liste steht in `TODO.md`.
-- **Tims Urteil zur Ego-Sicht:** Spannen und Pfeiltempo sind gut. Die Maus war viel zu schnell, weil die Bremse bis 23.12.2026 nie wirkte. Jetzt wirkt sie. Im Studio stellt man das Tempo mit J und K ein. Tims Wert dann in `Config` eintragen und die Testhilfe aus `Camera` entfernen.
+- **Tims Urteil zur Ego-Sicht:** Spannen und Pfeiltempo sind gut. Die Maus war viel zu schnell, weil die Bremse bis 23.12.2026 nie wirkte. Jetzt steht sie auf 0,33, das fand Tim gut.
 - **Nächster Schritt:** Tim testet, die Liste steht oben in `TODO.md`. Danach kommt Etappe 2 (Gegenstände und Verschmelzen).
 - **Alter Stand:** Der Code mit der Sicht von oben liegt in Git unter `etappe-1`.
 
@@ -52,7 +52,7 @@ Nur im Ort und nicht in `src/` stehen:
 
 - `Workspace.AuthorityMode = Server`
 - `Players.CharacterAutoLoads = false`
-- Licht und Himmel: Mond und Sonne aus, Nebel und Effekte entfernt, Glanz auf 0
+- Licht und Himmel: Mond und Sonne aus, Effekte entfernt, Glanz auf 0. `Lighting.Atmosphere` färbt alles blau, sonst sieht der Himmel unten wie ein grauer Boden aus.
 - Bodenplatte und Startpunkt der Vorlage sind gelöscht. Die Inseln baut `ArenaService` beim Start, im Bearbeiten-Modus ist die Welt deshalb leer.
 
 Die Skripte `Client` und `Server` unter `Simulation` sind normale `Script`-Objekte mit `RunContext` Client beziehungsweise Server.
