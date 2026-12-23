@@ -1,6 +1,6 @@
 # ToDo: Umbau zum kleinen Ego-Shooter
 
-Stand: 23.12.2026. **Schritt 1 ist gebaut und getestet.** Es fehlt noch Tims Urteil zu Zielen und Bewegen. Danach kommt Schritt 2.
+Stand: 23.12.2026. **Schritt 1 ist gebaut und getestet.** Tim findet Spannen und Pfeiltempo gut. Offen ist noch sein Urteil zum Maustempo. Danach kommt Schritt 2.
 
 Wo diese Datei dem `SPIELPLAN.md` widerspricht, gilt diese Datei.
 
@@ -8,6 +8,7 @@ Wo diese Datei dem `SPIELPLAN.md` widerspricht, gilt diese Datei.
 
 - [x] **Ego-Perspektive:** Der starre Blick von oben fühlt sich nicht dynamisch an. Das Spiel soll eher ein kleiner Ego-Shooter sein.
 - [ ] **Dynamischere Map:** verschiedene Höhen und Hindernisse.
+- [ ] **Spannenderes Movement:** zum Beispiel Sprint und Slide. Siehe eigener Abschnitt unten.
 - [ ] **Nachladen, wo es Sinn ergibt:** Einen Bogen kann man nachladen, ein Schwarzes Loch nicht.
 
 ## Entschieden (Tim, 23.12.2026)
@@ -48,7 +49,8 @@ Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwa
 
 - 10 Runden am Stück ohne Fehler, allerdings nur mit Abstürzen. Danach 9 weitere Runden mit 4 Pfeiltreffern und 5 Schubs-Stürzen.
 - Beide Seiten sahen jeden Treffer gleich. Kein Pfeil sah wie ein Treffer aus, ohne einer zu sein (14 Pfeile).
-- [ ] Tim findet Zielen und Bewegen gut.
+- [x] Tim findet das Spannen und das Pfeiltempo gut.
+- [ ] Tims Urteil zum neuen Maustempo.
 
 **Nachbesserung nach Tims erstem Test (23.12.2026):**
 
@@ -76,6 +78,22 @@ Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwa
 - [ ] Runden-Überraschungen: Sprungfelder, bewegliche Plattformen, schmale Brücken.
 
 **Fertig, wenn:** man jede Insel erreicht, Deckung wirklich schützt und die Runden nicht zu lang werden.
+
+## Movement: Sprint, Slide und mehr
+
+Tims Wunsch vom 23.12.2026: Es soll Dinge geben, die das Bewegen spannender machen. **Noch nichts davon ist gebaut.** Die Reihenfolge ist offen. Vorschlag: nach der Map aus Schritt 2, weil Rutschen und Sprinten erst mit Höhen und Deckung richtig zur Geltung kommen.
+
+- [ ] **Sprint** (von Tim): schneller laufen. Beim Spannen des Bogens geht er nicht.
+- [ ] **Slide** (von Tim): aus dem Sprint heraus rutschen.
+- [ ] Beides auf Server und Client gleich berechnen, wie den Schubs, und mit 100 ms Verzögerung testen.
+- [ ] Prüfen, ob die Lücken zwischen den Inseln mit Sprint noch spannend sind.
+
+Vorschläge für die Details, noch nicht mit Tim besprochen:
+
+- Sprint auf Umschalt, Slide auf Strg oder C.
+- Beim Slide ist man flacher, sodass hohe Pfeile vorbeifliegen. Danach kurze Pause, damit niemand dauernd rutscht.
+- Schubs aus dem Slide wirft Gegner weiter.
+- Weitere Ideen: Doppelsprung, an Kanten hochziehen, kurzer Ausweichschritt.
 
 ## Schritt 3: Nachladen
 

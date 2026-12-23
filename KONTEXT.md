@@ -13,7 +13,8 @@ Stand: 23.12.2026. Diese Datei ist für Tim und für Claude Code.
 - **Entschieden:** Alle spielen in der Ego-Sicht, ein Treffer genügt erst einmal, nachladbare Waffen behält man, der Vorrat ist unbegrenzt.
 - **Schritt 1 (Ego-Perspektive) ist gebaut** und mit zwei automatischen Spielern getestet.
 - **Offene Fragen** entscheidet Claude so, dass es mehr Spaß macht und etwas Zufall hineinkommt (Tims Auftrag). Die Liste steht in `TODO.md`.
-- **Nächster Schritt:** Tim probiert die Ego-Sicht aus. Danach Schritt 2 (Map mit Höhen und Hindernissen).
+- **Tims Urteil zur Ego-Sicht:** Spannen und Pfeiltempo sind gut. Zum neuen Maustempo hat Tim noch nichts gesagt, also kurz nachfragen.
+- **Nächster Schritt:** Schritt 2 (Map mit Höhen und Hindernissen). Neu gewünscht ist außerdem spannenderes Movement mit Sprint und Slide, siehe `TODO.md`.
 - **Alter Stand:** Der Code mit der Sicht von oben liegt in Git unter `etappe-1`.
 
 ## So steigst du wieder ein
