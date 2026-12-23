@@ -6,6 +6,11 @@ local RunService = game:GetService("RunService")
 
 local group = {}
 
+-- Wie weit ist etwas gerade von seiner Mitte weg? Auch fuer Pfeile, die in einer Plattform stecken.
+function group.offset(travel: Vector3, period: number, now: number): Vector3
+	return travel * math.sin(now * math.pi * 2 / period)
+end
+
 function group.Simulate(_deltaTime: number)
 	local arena = workspace:FindFirstChild("Arena")
 	local folder = arena and arena:FindFirstChild("Beweglich")
@@ -18,7 +23,7 @@ function group.Simulate(_deltaTime: number)
 		if not part:IsA("BasePart") or base == nil or travel == nil or period == nil then continue end
 		if RunService:GetPredictionStatus(part) == Enum.PredictionStatus.None then continue end
 		local rate = math.pi * 2 / period
-		part.CFrame = part.CFrame.Rotation + base + travel * math.sin(now * rate)
+		part.CFrame = part.CFrame.Rotation + base + group.offset(travel, period, now)
 		-- Damit nimmt die Plattform mit, wer darauf steht.
 		part.AssemblyLinearVelocity = travel * math.cos(now * rate) * rate
 	end

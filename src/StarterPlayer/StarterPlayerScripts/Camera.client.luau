@@ -32,13 +32,68 @@ local function overviewCFrame(viewport: Vector2): CFrame
 	return CFrame.lookAt(back * distance, Vector3.zero)
 end
 
--- Nur die Maus langsamer machen, Handy und Controller bleiben gleich.
+-- Maus und Touchpad langsamer machen, Handy und Controller bleiben gleich.
 task.spawn(function()
 	local contexts = player:WaitForChild("InputContexts")
 	local rotation = contexts:WaitForChild("CameraContext"):WaitForChild("CameraRotationAction")
 	local mouse = rotation:WaitForChild("MouseBinding") :: InputBinding
+	local trackpad = rotation:WaitForChild("TrackpadBinding") :: InputBinding
+	local normal = mouse.Vector2Scale
+	local speed = Config.Camera.MouseSpeed
+
 	-- Nicht "Scale" nehmen: Dort traegt Roblox den Regler aus dem Einstellungsmenue ein.
-	mouse.Vector2Scale *= Config.Camera.MouseSpeed
+	-- Das Touchpad ist bei Roblox gut 100-mal so schnell wie die gebremste Maus, darum bekommt es denselben Wert.
+	local function apply()
+		mouse.Vector2Scale = normal * speed
+		trackpad.Vector2Scale = normal * speed
+	end
+	apply()
+
+	-- Nur im Studio: Tempo mit J und K einstellen und messen, was wirklich ankommt.
+	if not RunService:IsStudio() then return end
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "MausTest"
+	gui.ResetOnSpawn = false
+	local text = Instance.new("TextLabel")
+	text.Position = UDim2.fromOffset(12, 60)
+	text.Size = UDim2.fromOffset(330, 50)
+	text.BackgroundTransparency = 0.4
+	text.BackgroundColor3 = Color3.new(0, 0, 0)
+	text.TextColor3 = Color3.new(1, 1, 1)
+	text.TextSize = 16
+	text.Parent = gui
+	gui.Parent = player:WaitForChild("PlayerGui")
+
+	UserInputService.InputBegan:Connect(function(input)
+		if input.KeyCode == Enum.KeyCode.J then
+			speed /= 1.5
+		elseif input.KeyCode == Enum.KeyCode.K then
+			speed *= 1.5
+		else
+			return
+		end
+		apply()
+		print(string.format("[Maus] Tempo jetzt %.5f", speed))
+	end)
+
+	local source = "-"
+	UserInputService.InputChanged:Connect(function(input)
+		source = input.UserInputType.Name .. "/" .. input.KeyCode.Name
+	end)
+	local pixels, degrees, since = 0, 0, os.clock()
+	local last = workspace.CurrentCamera.CFrame.LookVector
+	RunService.RenderStepped:Connect(function()
+		local look = workspace.CurrentCamera.CFrame.LookVector
+		pixels += UserInputService:GetMouseDelta().Magnitude
+		degrees += math.deg(look:Angle(last))
+		last = look
+		if os.clock() - since < 1 then return end
+		text.Text = string.format("Maus-Tempo %.5f  (J langsamer, K schneller)\n%.0f Pixel, %.0f Grad pro Sekunde", speed, pixels, degrees)
+		if degrees > 1 then
+			print(string.format("[Maus] Tempo %.5f: %.0f Pixel, %.0f Grad, %s, Regler %.2f, %s", speed, pixels, degrees, source, mouse.Scale, workspace.CurrentCamera.CameraType.Name))
+		end
+		pixels, degrees, since = 0, 0, os.clock()
+	end)
 end)
 
 local shownRoot: BasePart? = nil
