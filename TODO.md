@@ -1,6 +1,6 @@
 # ToDo: Umbau zum kleinen Ego-Shooter
 
-Stand: 23.12.2026. **Schritt 1 ist gebaut und getestet.** Tim findet Spannen und Pfeiltempo gut. Offen ist noch sein Urteil zum Maustempo. Danach kommt Schritt 2.
+Stand: 23.12.2026. **Schritt 1 ist gebaut und getestet.** Tim findet Spannen und Pfeiltempo gut. Das Maustempo wurde noch einmal stark gesenkt, dazu fehlt sein Urteil. Danach kommt Schritt 2.
 
 Wo diese Datei dem `SPIELPLAN.md` widerspricht, gilt diese Datei.
 
@@ -23,7 +23,7 @@ Wo diese Datei dem `SPIELPLAN.md` widerspricht, gilt diese Datei.
 Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwas Zufall hineinbringt. Tim kann alles davon ändern. **Bis auf den ersten Punkt ist davon noch nichts gebaut.**
 
 - **Ausgeschiedene** sehen bis zur nächsten Runde alles von oben, ab Etappe 3 spielen sie als Geist weiter.
-- **Zufalls-Map (Schritt 2):** Höhen und Hindernisse werden jede Runde neu ausgewürfelt. Jede Insel muss dabei erreichbar bleiben.
+- **Eine feste Map genügt (Tim, 23.12.2026).** Die Zufalls-Map ist gestrichen.
 - **Runden-Überraschung (Schritt 2):** Manche Runden haben eine zufällige Besonderheit, zum Beispiel Sprungfelder oder bewegliche Plattformen. Sie wird vor dem Start angesagt.
 - **Glückspfeil (Schritt 3):** Beim Nachladen kommt selten ein besonderer Pfeil. Alle haben dieselbe Chance, und man sieht ihn am Bogen.
 - **Waffe loswerden (Etappe 2):** Auf Tastendruck tauscht man sie gegen einen Gegenstand am Boden.
@@ -50,14 +50,14 @@ Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwa
 - 10 Runden am Stück ohne Fehler, allerdings nur mit Abstürzen. Danach 9 weitere Runden mit 4 Pfeiltreffern und 5 Schubs-Stürzen.
 - Beide Seiten sahen jeden Treffer gleich. Kein Pfeil sah wie ein Treffer aus, ohne einer zu sein (14 Pfeile).
 - [x] Tim findet das Spannen und das Pfeiltempo gut.
-- [ ] Tims Urteil zum neuen Maustempo.
+- [ ] Tims Urteil zum Maustempo. 40 % waren viel zu schnell, jetzt sind es 12 %.
 
 **Nachbesserung nach Tims erstem Test (23.12.2026):**
 
 - [x] Bogen mit der rechten Maustaste spannen, mit der linken schießen. Beim Spannen läuft man langsamer, und die Sehne bewegt sich mit. Schubsen liegt jetzt auf F.
 - [x] Je weiter gespannt, desto schneller und weiter fliegt der Pfeil (Tempo 45 bis 170, vorher immer 70). Pfeile fallen jetzt mit der Zeit.
 - [x] Gegner sehen einen leuchtenden Pfeil, wenn jemand spannt.
-- [x] Maus auf 40 % verlangsamt (`Camera.MouseSpeed`). Der Regler im Roblox-Menü wirkt zusätzlich.
+- [x] Maus erst auf 40 %, dann auf 12 % verlangsamt (`Camera.MouseSpeed`). Der Regler im Roblox-Menü wirkt zusätzlich.
 - [x] Bogen weiter rechts im Bild.
 - [x] Zwei-Spieler-Test mit etwa 100 ms: 4 Runden ohne Fehler, 3 Pfeiltreffer, 1 Schubs-Sturz, von beiden gleich gesehen. Zweimal zeigte der Schütze einen Pfeil, der nicht zählte, weil er im selben Moment selbst ausschied.
 - Idee: Armbrust als eigene Waffe für später. Immer volle Kraft, aber langsames Spannen.
@@ -74,14 +74,13 @@ Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwa
 - [ ] Startplätze so legen, dass sich zu Rundenbeginn niemand direkt im Schussfeld hat.
 - [ ] Startplätze und Sturzgrenze an die neuen Höhen anpassen. Bisher liegt jeder Boden auf Höhe 0.
 - [ ] Prüfen, dass man sich nirgends dauerhaft verstecken oder hängen bleiben kann.
-- [ ] Map jede Runde neu auswürfeln.
 - [ ] Runden-Überraschungen: Sprungfelder, bewegliche Plattformen, schmale Brücken.
 
 **Fertig, wenn:** man jede Insel erreicht, Deckung wirklich schützt und die Runden nicht zu lang werden.
 
 ## Movement: Sprint, Slide und mehr
 
-Tims Wunsch vom 23.12.2026: Es soll Dinge geben, die das Bewegen spannender machen. **Noch nichts davon ist gebaut.** Die Reihenfolge ist offen. Vorschlag: nach der Map aus Schritt 2, weil Rutschen und Sprinten erst mit Höhen und Deckung richtig zur Geltung kommen.
+Tims Wunsch vom 23.12.2026: Es soll Dinge geben, die das Bewegen spannender machen. **Noch nichts davon ist gebaut.** Ob zuerst das Movement oder die Map kommt, ist Tim egal. Vorschlag: nach der Map aus Schritt 2, weil Rutschen und Sprinten erst mit Höhen und Deckung richtig zur Geltung kommen.
 
 - [ ] **Sprint** (von Tim): schneller laufen. Beim Spannen des Bogens geht er nicht.
 - [ ] **Slide** (von Tim): aus dem Sprint heraus rutschen.
@@ -132,6 +131,7 @@ Vorschlag, welche Gegenstände nachladbar sind. Von Tim festgelegt sind nur Boge
 - [ ] Etappe 4: Alle Kombinationen und Bots
 - [ ] Etappe 5: Kombi-Buch, Töne, Handy, Controller, Speichern
 - [ ] Etappe 6: Veröffentlichen
+- [ ] Für später: Brauchen wir mehr als eine Map?
 
 ## Noch offen aus Etappe 1
 

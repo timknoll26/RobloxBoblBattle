@@ -20,7 +20,7 @@ return {
 
 	Camera = { -- Ego-Sicht
 		FieldOfView = 75,
-		MouseSpeed = 0.4, -- 1 waere das normale Roblox-Tempo
+		MouseSpeed = 0.12, -- 1 waere das normale Roblox-Tempo
 		EyeHeight = 1.5, -- ueber der Mitte der Figur; von hier fliegen auch die Pfeile los
 	},
 
