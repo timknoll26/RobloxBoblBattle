@@ -1,0 +1,6 @@
+# Roblox-Studio-Sperrdateien
+*.rbxl.lock
+*.rbxlx.lock
+# Lokale Einstellungen und Geheimnisse
+.claude/settings.local.json
+.env
