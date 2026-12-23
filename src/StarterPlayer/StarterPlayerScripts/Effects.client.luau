@@ -11,6 +11,8 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
 local Bogen = require(ReplicatedStorage:WaitForChild("Weapons"):WaitForChild("Bogen"))
 
+local Ground = require(ReplicatedStorage:WaitForChild("Simulation"):WaitForChild("Ground"))
+
 local PUSH_SHOW_TIME = 0.25
 
 type Look = { Ring: CylinderHandleAdornment, Wave: CylinderHandleAdornment }
@@ -80,8 +82,11 @@ local function updatePlayer(player: Player)
 	if not isMe then
 		ensureOutline(player, character)
 	end
-	look.Ring.Visible = not isMe and root.Position.Y > 0
-	look.Ring.CFrame = flatOnGround(root.Position, 0.1)
+	local ground = if isMe then nil else Ground.cast(root.Position, Vector3.yAxis * -40)
+	look.Ring.Visible = ground ~= nil
+	if ground then
+		look.Ring.CFrame = flatOnGround(ground.Position, ground.Position.Y + 0.1)
+	end
 
 	local pushedAt = root:GetAttribute("PushedAt") or 0
 	local age = time() - pushedAt
@@ -91,22 +96,39 @@ local function updatePlayer(player: Player)
 		look.Wave.Radius = 1 + 2 * progress
 		look.Wave.InnerRadius = look.Wave.Radius * 0.7
 		local ahead = root.Position + root.CFrame.LookVector * Config.Push.Range * progress
-		look.Wave.CFrame = flatOnGround(ahead, 1.5)
+		look.Wave.CFrame = flatOnGround(ahead, root.Position.Y - 1.5)
 	end
 
 	local bow = character:FindFirstChild("Bow")
 	if bow then
 		-- Den eigenen Bogen zeigt WeaponView.
-		local hidden = if not isMe and (root:GetAttribute("Ammo") or 0) > 0 then 0 else 1
+		local hidden = if isMe then 1 else 0
 		for _, part in bow:GetChildren() do
 			if part:IsA("BasePart") then
 				-- Der Pfeil leuchtet erst beim Spannen auf: die Warnung fuer alle anderen.
+				if part.Name == "Pfeil" then
+					part.Color = if root:GetAttribute("Lucky") then Config.LuckyColor else player:GetAttribute("Color")
+				end
 				local shown = if part.Name == "Pfeil" then Bogen.draw(root, time()) else 1
 				part.LocalTransparencyModifier = math.max(hidden, 1 - shown)
 			end
 		end
 	end
 end
+
+-- Wer rutscht, liegt flach nach hinten gelehnt. Muss nach der Animation passieren.
+local SLIDE_POSE = CFrame.new(0, -0.3, 0) * CFrame.Angles(math.rad(65), 0, 0)
+RunService.PreSimulation:Connect(function()
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local hips = character and character:FindFirstChild("LowerTorso")
+		local joint = hips and hips:FindFirstChild("Root")
+		if humanoid and joint and (humanoid:GetAttribute("SlideSpeed") or 0) > 0 then
+			(joint :: any).Transform = SLIDE_POSE * (joint :: any).Transform
+		end
+	end
+end)
 
 local projectiles = workspace:WaitForChild("Projectiles")
 

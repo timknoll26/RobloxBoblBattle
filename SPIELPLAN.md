@@ -2,7 +2,7 @@
 
 > Sammle zwei Waffen ein, sie verschmelzen zu einer neuen, und der Letzte auf den Inseln gewinnt.
 
-> **Hinweis:** Das Spiel ist jetzt ein Ego-Shooter. Bei Widersprüchen gilt `TODO.md`.
+> **Hinweis:** Am 23.12.2026 auf Ego-Sicht umgestellt. Bei Widersprüchen gilt `TODO.md`.
 
 Stand: 23.12.2026. Dieser Plan ist für Claude Code geschrieben. Tim entscheidet, Claude Code baut.
 
@@ -20,16 +20,17 @@ Stand: 23.12.2026. Dieser Plan ist für Claude Code geschrieben. Tim entscheidet
 | Annahme | Warum | Bis wann ändern |
 |---|---|---|
 | Plattform ist Roblox | Online-Multiplayer ist schon eingebaut | vor Etappe 1 |
-| Kamera von schräg oben, alle Inseln im Bild | Man überblickt das Chaos | Ende Etappe 1 |
+| Ego-Sicht für alle | Fühlt sich dynamischer an als der Blick von oben (Tim) | entschieden |
 | Vorbild ist Bopl Battle | Tim schrieb "Bobble Battle" | jederzeit |
 
 ## 1. So läuft eine Runde
 
-1. 2 bis 8 Spieler starten verteilt auf den Inseln, ohne Waffe. Ab Etappe 4 füllen Bots auf 4 Figuren auf.
+1. 2 bis 8 Spieler starten verteilt auf den acht äußeren Inseln, hinter Deckung. Bis Etappe 2 hat jeder den Bogen, danach startet man ohne Waffe. Ab Etappe 4 füllen Bots auf 4 Figuren auf.
 2. Alle 3 Sekunden erscheint irgendwo ein Gegenstand. Man sammelt ihn durch Drüberlaufen ein.
 3. Ein tödlicher Treffer oder ein Sturz, und du bist raus und wirst zum Geist.
-4. Nach 40 Sekunden bröckeln die Inseln von außen nach innen weg. Nach spätestens 60 Sekunden ist nur noch die Mitte übrig, die dann langsam schrumpft.
-5. Der Letzte gewinnt die Runde. Sterben die Letzten gleichzeitig, bekommt niemand einen Punkt. Nach 4 Sekunden geht es weiter.
+4. Manche Runden haben eine Überraschung: Sprungfelder, Turbo-Plattformen oder schmale Brücken. Sie wird vor dem Start angesagt.
+5. Ab Etappe 2 bröckeln die Inseln nach 60 Sekunden von außen nach innen weg. Nach spätestens 90 Sekunden ist nur noch die Mitte übrig, die dann langsam schrumpft. Bis dahin endet eine Runde nach 90 Sekunden unentschieden.
+6. Der Letzte gewinnt die Runde. Sterben die Letzten gleichzeitig, bekommt niemand einen Punkt. Nach 4 Sekunden geht es weiter.
 
 **Match-Sieg:** 5 Rundensiege bei 2 bis 4 Figuren, 3 Rundensiege bei 5 bis 8. Die Zahl wird beim Matchstart festgelegt.
 
@@ -39,39 +40,49 @@ Stand: 23.12.2026. Dieser Plan ist für Claude Code geschrieben. Tim entscheidet
 
 ## 2. Steuerung und Kamera
 
-- **Feste Kamera von schräg oben**, die immer die ganze Arena zeigt. Jede Figur hat eine kräftige eigene Farbe und einen Ring am Boden.
-- **Alle Inseln liegen auf gleicher Höhe.** Schüsse fliegen waagerecht. Dadurch ist Zielen von oben eindeutig, und man kann über Schüsse springen.
-- Es gibt nur wenige Aktionen:
+- **Ego-Sicht für alle.** Wer raus ist, sieht die Arena von schräg oben.
+- **Die Inseln liegen auf verschiedenen Höhen.** Man zielt frei, auch nach oben und unten. Pfeile fallen mit der Zeit.
+- **Sprint** macht weite Sprünge möglich. In der Luft behält man das Tempo vom Absprung.
+- **Rutschen** geht nur aus dem Sprint. Man ist flacher, hohe Pfeile fliegen vorbei, und bergab wird man schneller.
 
-| Aktion | PC | Handy | Controller |
+| Aktion | PC (gebaut) | Handy (geplant) | Controller (geplant) |
 |---|---|---|---|
 | Laufen | WASD | linker Stick | linker Stick |
-| Zielen | Maus | rechter Stick | rechter Stick |
-| Waffe benutzen | Linksklick | rechten Stick loslassen | R2 |
+| Umsehen und Zielen | Maus | rechte Bildhälfte wischen | rechter Stick |
+| Sprinten | Umschalt halten | linken Stick ganz nach vorn schieben | L3 |
+| Rutschen | C oder Strg beim Sprinten | Knopf, erscheint nur beim Sprinten | B |
 | Springen | Leertaste | Knopf | A |
-| Schubsen | Rechtsklick | Knopf | X |
+| Spannen | rechte Maustaste halten | Schussknopf halten | L2 halten |
+| Schießen | linke Maustaste | Schussknopf loslassen | R2 |
+| Nachladen | R, oder leer schießen | von selbst, wenn leer, sonst Tipp auf die Pfeilanzeige | X |
+| Schubsen | F | Knopf | R1 |
+| Waffe tauschen (Etappe 2) | E | Knopf, erscheint am Gegenstand | Y |
 
-Schubsen kann man immer, auch ohne Waffe (Pause: 1,5 Sekunden). Es tötet nicht, wirft Gegner aber von der Insel.
+Auf Handy und Controller hilft ein leichtes Einrasten auf Gegner beim Zielen. Das wird in Etappe 5 gebaut und zuerst auf einem echten Gerät getestet.
+
+Schubsen kann man immer, auch ohne Waffe und beim Nachladen (Pause: 1,5 Sekunden). Es tötet nicht, wirft Gegner aber von der Insel. Aus dem Rutschen heraus wirft es weiter.
 
 ## 3. Waffen
 
 - Der erste Gegenstand ist sofort eine Waffe.
 - Der zweite **verschmilzt automatisch** mit dem ersten. Man hat also immer nur eine Waffe und einen Knopf.
-- Jede Waffe hat 3 Benutzungen, danach ist sie weg. Beim Verschmelzen sind es wieder 3.
-- Wer schon eine Kombination trägt, kann nichts aufheben, bis sie leer ist.
+- Jede Waffe hat 3 Benutzungen. **Nachladbare Waffen** behält man und lädt sie beliebig oft nach, das kostet nur Zeit. Alle anderen sind danach weg.
+- Eine Kombination ist nur nachladbar, wenn beide Zutaten es sind. Beim Verschmelzen ist sie voll geladen.
+- **Glückspfeil:** Beim Nachladen des Bogens liegt mit 12 % Chance ein goldener Pfeil bereit. Er fällt nicht und trifft leichter.
+- Wer schon eine Kombination trägt, verschmilzt nicht weiter. Auf Tastendruck tauscht man sie gegen den Gegenstand am Boden.
 - Zwei gleiche Gegenstände füllen nur wieder auf 3 auf.
 - Beim Verschmelzen steht der Name kurz groß über der Figur, damit alle sehen, was kommt.
 
 ### Die sechs Gegenstände
 
-| Gegenstand | Wirkung | Tödlich? |
-|---|---|---|
-| **Bogen** | Schneller, gerader Pfeil | ja |
-| **Bombe** | Wird geworfen, explodiert nach 1,5 Sekunden | ja |
-| **Enterhaken** | Zieht Gegner zu dir oder dich zu einer Insel | nein |
-| **Eis** | Friert 1,5 Sekunden ein, macht den Boden 5 Sekunden glatt | nein |
-| **Schrumpfstrahl** | Gegner ist 6 Sekunden klein und fliegt beim Schubsen dreimal so weit | nein |
-| **Schwarzes Loch** | Zieht 2,5 Sekunden alles an, auch Schüsse | nur im Kern |
+| Gegenstand | Wirkung | Tödlich? | Nachladbar? |
+|---|---|---|---|
+| **Bogen** | Tödlicher Pfeil, je weiter gespannt, desto schneller | ja | ja, 2 Sekunden |
+| **Bombe** | Wird geworfen, explodiert nach 1,5 Sekunden | ja | nein |
+| **Enterhaken** | Zieht Gegner zu dir oder dich zu einer Insel | nein | ja, 2 Sekunden |
+| **Eis** | Friert 1,5 Sekunden ein, macht den Boden 5 Sekunden glatt | nein | nein |
+| **Schrumpfstrahl** | Gegner ist 6 Sekunden klein und fliegt beim Schubsen dreimal so weit | nein | ja, 4 Sekunden |
+| **Schwarzes Loch** | Zieht 2,5 Sekunden alles an, auch Schüsse | nur im Kern | nein |
 
 ### Die 15 Kombinationen
 
@@ -93,6 +104,23 @@ Schubsen kann man immer, auch ohne Waffe (Pause: 1,5 Sekunden). Es tötet nicht,
 | Eis + Schwarzes Loch | Eisstrudel | Glatter Wirbel, der alle nach außen schleudert |
 | Schrumpfstrahl + Schwarzes Loch | Wurmloch | Wer hineingerät, kommt klein auf einer anderen Insel heraus |
 
+Nachladbar sind damit Harpune, Pfeilregen und Langfinger. Beim Langfinger spielt das keine Rolle, weil er sich nach dem ersten Treffer selbst ersetzt.
+
+**In der Ego-Sicht durchdacht (nur auf dem Papier, noch nicht gespielt):**
+
+| Kombination | Problem in der Ego-Sicht | Lösung |
+|---|---|---|
+| Platztausch | Man steht plötzlich woanders und weiß nicht, wo | 0,3 Sekunden Ankündigung mit Farbrand. Die Blickrichtung bleibt, danach 0,5 Sekunden Schutz |
+| Wurmloch | Ausgang und Blickrichtung sind unklar | Ausgang ist immer ein Startplatz, der Blick geht zur Mitte |
+| Eisstrudel | Mitdrehen der Kamera macht schwindelig | Nur die Figur wird geschleudert, die Kamera dreht nie von selbst |
+| Harpune | Ein Ruck, ohne den Angreifer zu sehen | Roter Hinweisbalken wie beim Schubs, dazu ein sichtbares Seil |
+| Schneekugel | Rollende Sicht macht schwindelig | Kamera bleibt aufrecht, Schneerand im Bild |
+| Klebebombe | Man sieht nicht, dass sie am Rücken klebt | Tickender Rand im Bild und Ton |
+| Implosion, Sogpfeil | Man merkt den Sog zu spät | Rand auf der Seite, von der gezogen wird |
+| Sprengpfeil, Frostpfeil, Pfeilregen, Frostbombe, Konfettibombe, Eisbrücke, Langfinger | Kein besonderes Problem | Wirkt wie geplant. Der Pfeilregen passt gut zu kurzen Entfernungen |
+
+Allgemein gilt: Die Kamera wird nie gegen den Willen des Spielers gedreht.
+
 Regel für faire Treffer: Jede tödliche Waffe muss man kommen sehen (Flugzeit, Zünder oder Ton). Nichts tötet sofort. Der Schütze kann sich mit Explosionen auch selbst treffen.
 
 ## 4. Wenn du raus bist: der Geist
@@ -100,15 +128,23 @@ Regel für faire Treffer: Jede tödliche Waffe muss man kommen sehen (Flugzeit, 
 - Du schwebst auf einer Wolke über der Arena und steuerst sie frei.
 - Alle 5 Sekunden wirfst du etwas ab. Du wählst zwischen:
   - **Geschenk:** ein zufälliger Gegenstand, den sich jeder nehmen kann.
-  - **Amboss:** tödlich. Ein Schatten zeigt 1,2 Sekunden vorher, wo er landet.
+  - **Amboss:** tödlich. Ein Schatten am Boden reicht in der Ego-Sicht nicht. Deshalb zeigt 1,2 Sekunden vorher eine rote Lichtsäule, wo er landet. Wer darunter steht, sieht zusätzlich einen roten Rand oben im Bild und hört ein Pfeifen.
 - Triffst du mit dem Amboss, startest du die nächste Runde mit einer zufälligen Waffe.
 - **Fairness:** Leben nur noch zwei Figuren, gibt es keine Ambosse mehr, nur Geschenke. So entscheiden nicht die Toten das Finale.
 
-**Variante zum Ausprobieren in Etappe 3:** Wer mit dem Amboss trifft, **tauscht mit dem Opfer**: Der Geist lebt wieder, das Opfer wird Geist. Bitte als Schalter `GhostReward = "StartWeapon"` oder `"Swap"` in `Config` bauen, damit Tim beides testen kann.
+**Variante zum Ausprobieren in Etappe 3:** Wer mit dem Amboss trifft, **tauscht mit dem Opfer**: Der Geist lebt wieder, das Opfer wird Geist. Diese Variante wird zuerst gebaut. Bitte als Schalter `GhostReward = "StartWeapon"` oder `"Swap"` in `Config` bauen, damit Tim beides testen kann.
 
 ## 5. Map
 
-Eine Map: eine große Insel in der Mitte (Durchmesser etwa 40 Studs) und sechs kleine drumherum (etwa 16 Studs). Die Lücken sind mit einem normalen Sprung schaffbar. Unten ist Leere, wer fällt, ist raus. Einfache, bunte Formen ohne viele Details. Eine zweite Map kommt erst, wenn die erste Spaß macht.
+Eine feste Map: eine große Insel in der Mitte (Durchmesser 36 Studs, Höhe 0) und acht Startinseln im Kreis (Durchmesser 20 Studs) auf Höhen von 0 bis 12. Unten ist Leere, wer fällt, ist raus.
+
+- **Normale Wege:** Trittsteine, Brücken, Rampen, zwei Fähren und ein Aufzug. Damit erreicht man jede Insel ohne Sprint.
+- **Orange Stege:** Diese vier Sprünge schafft man nur mit Sprint. Es sind Abkürzungen, zwei davon gehen nur bergab.
+- **Rutschen:** lange Bahn von der höchsten Insel in die Mitte, eine zweite Rampe, eine Buckelbrücke und Hügel auf der Mittelinsel.
+- **Pinke Felder** schleudern nach oben.
+- **Deckung:** Mauern, Kisten und Säulen. Kein Startplatz sieht einen anderen.
+
+Eine zweite Map kommt erst, wenn die erste Spaß macht.
 
 ## 6. Warum man weiterspielt
 
@@ -215,7 +251,7 @@ Kurzer Blick auf Roblox und Steam, keine vollständige Suche.
 | Spiel | Ähnlich | Anders bei uns |
 |---|---|---|
 | **Ability Craft** (Roblox, laut Fan-Wiki 13,4 Mio. Besuche) | Kräfte zu Fähigkeiten kombinieren, Arena gegen andere | Dort mischt man im Menü und schaltet Kräfte frei. Bei uns findet man alles mitten im Kampf, und alle starten gleich |
-| **Bopl Battle** (Steam) | Verrückte Fähigkeiten, die man zusammen einsetzt, Letzter gewinnt | Dort 2D. Bei uns 3D von oben, echtes Verschmelzen und Geister |
+| **Bopl Battle** (Steam) | Verrückte Fähigkeiten, die man zusammen einsetzt, Letzter gewinnt | Dort 2D. Bei uns 3D in der Ego-Sicht, echtes Verschmelzen und Geister |
 | **Boomerang Fu** (PC und Konsole) | Ein Treffer genügt, bis zu drei stapelbare Extras | Dort bleibt der Bumerang die Hauptwaffe. Bei uns entstehen ganz neue Waffen |
 
 **Fazit:** Das Kombinieren allein ist nicht neu. Eigenständig wird das Spiel durch die Mischung: finden, sofort verschmelzen, ein Treffer, und Tote, die weiter mitmischen. Die Tausch-Variante aus Abschnitt 4 könnte der stärkste eigene Dreh werden, darum testen wir sie früh.

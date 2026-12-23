@@ -87,20 +87,25 @@ RunService:BindToRenderStep("WeaponView", Enum.RenderPriority.Camera.Value + 3, 
 	local camera = workspace.CurrentCamera
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if root == nil or camera.CameraType ~= Enum.CameraType.Custom or root:GetAttribute("Weapon") ~= "Bogen" or (root:GetAttribute("Ammo") or 0) <= 0 then
+	if root == nil or camera.CameraType ~= Enum.CameraType.Custom or root:GetAttribute("Weapon") ~= "Bogen" then
 		view.Parent = nil
 		return
 	end
 
 	local color = player:GetAttribute("Color") or Color3.new(1, 1, 1)
-	arrow.Color = color
+	arrow.Color = if root:GetAttribute("Lucky") then Config.LuckyColor else color
 	hand.Color = color
 	pullHand.Color = color
 
 	local now = time()
 	local readyAt = root:GetAttribute("UseReadyAt") or 0
 	local kick = if readyAt > 0 then fade(now - (readyAt - Config.Bow.Cooldown), KICK_TIME) else 0
-	arrow.Transparency = if now < readyAt then 1 else 0
+	-- Beim Nachladen sinkt der Bogen kurz ab und kommt mit neuem Pfeil zurueck.
+	local reloadFrom = root:GetAttribute("ReloadFrom") or 0
+	local reload = if reloadFrom > 0 then math.clamp((now - reloadFrom) / Config.Bow.ReloadTime, 0, 1) else 0
+	local lower = math.min(1, math.sin(reload * math.pi) * 1.5)
+	local empty = (root:GetAttribute("Ammo") or 0) <= 0 and reload < 0.5
+	arrow.Transparency = if now < readyAt or empty then 1 else 0
 	local pushedAt = root:GetAttribute("PushedAt") or 0
 	local push = if pushedAt > 0 then math.sin(fade(now - pushedAt, PUSH_TIME) * math.pi) else 0
 
@@ -110,7 +115,7 @@ RunService:BindToRenderStep("WeaponView", Enum.RenderPriority.Camera.Value + 3, 
 	local bob = CFrame.new(math.sin(now * 9) * 0.05 * walking, -math.abs(math.cos(now * 9)) * 0.05 * walking, 0)
 
 	bend(Bogen.draw(root, now))
-	local grip = camera.CFrame * bob * HOLD * CFrame.new(-0.3 * push, 0, 0.35 * kick - 0.9 * push) * CFrame.Angles(math.rad(8) * kick, 0, 0)
+	local grip = camera.CFrame * bob * CFrame.new(0, -0.9 * lower, 0) * HOLD * CFrame.Angles(math.rad(-25) * lower, 0, 0) * CFrame.new(-0.3 * push, 0, 0.35 * kick - 0.9 * push) * CFrame.Angles(math.rad(8) * kick, 0, 0)
 	for part, offset in offsets do
 		part.CFrame = grip * offset
 	end

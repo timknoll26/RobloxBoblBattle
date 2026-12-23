@@ -1,15 +1,25 @@
 # ToDo: Umbau zum kleinen Ego-Shooter
 
-Stand: 23.12.2026. **Schritt 1 ist gebaut und getestet.** Tim findet Spannen und Pfeiltempo gut. Das Maustempo wurde noch einmal stark gesenkt, dazu fehlt sein Urteil. Danach kommt Schritt 2.
+Stand: 23.12.2026. **Schritt 1 bis 4 und das Movement sind gebaut und automatisch getestet.** Es fehlt Tims Urteil. Danach kommt Etappe 2.
+
+## Das soll Tim testen
+
+- [ ] Maustempo: 40 % waren viel zu schnell, jetzt sind es 12 %.
+- [ ] Mit echter Maus zielen. In den Tests drehte ein Skript den Blick.
+- [ ] Fühlen sich Sprint, Rutschen und die orangen Sprünge gut an?
+- [ ] Ist die Map groß genug, und sind 90 Sekunden pro Runde passend?
+- [ ] Passt die Ladezeit von 2 Sekunden?
+- [ ] Soll ein Treffer weiter genügen?
+- [ ] `etappe-1.rbxl` vom alten Stand speichern, falls gewünscht. Der alte Code liegt in Git unter `etappe-1`, ältere Fassungen des Orts stehen im Versionsverlauf bei Roblox.
 
 Wo diese Datei dem `SPIELPLAN.md` widerspricht, gilt diese Datei.
 
 ## Was Tim möchte
 
 - [x] **Ego-Perspektive:** Der starre Blick von oben fühlt sich nicht dynamisch an. Das Spiel soll eher ein kleiner Ego-Shooter sein.
-- [ ] **Dynamischere Map:** verschiedene Höhen und Hindernisse.
-- [ ] **Spannenderes Movement:** zum Beispiel Sprint und Slide. Siehe eigener Abschnitt unten.
-- [ ] **Nachladen, wo es Sinn ergibt:** Einen Bogen kann man nachladen, ein Schwarzes Loch nicht.
+- [x] **Dynamischere Map:** verschiedene Höhen und Hindernisse.
+- [x] **Spannenderes Movement:** zum Beispiel Sprint und Slide. Siehe eigener Abschnitt unten.
+- [x] **Nachladen, wo es Sinn ergibt:** Einen Bogen kann man nachladen, ein Schwarzes Loch nicht.
 
 ## Entschieden (Tim, 23.12.2026)
 
@@ -20,12 +30,12 @@ Wo diese Datei dem `SPIELPLAN.md` widerspricht, gilt diese Datei.
 
 ## Von Claude entschieden (23.12.2026)
 
-Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwas Zufall hineinbringt. Tim kann alles davon ändern. **Bis auf den ersten Punkt ist davon noch nichts gebaut.**
+Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwas Zufall hineinbringt. Tim kann alles davon ändern. **Gebaut sind die ersten vier Punkte.** Der Rest gehört zu den Etappen 2 und 3.
 
 - **Ausgeschiedene** sehen bis zur nächsten Runde alles von oben, ab Etappe 3 spielen sie als Geist weiter.
 - **Eine feste Map genügt (Tim, 23.12.2026).** Die Zufalls-Map ist gestrichen.
-- **Runden-Überraschung (Schritt 2):** Manche Runden haben eine zufällige Besonderheit, zum Beispiel Sprungfelder oder bewegliche Plattformen. Sie wird vor dem Start angesagt.
-- **Glückspfeil (Schritt 3):** Beim Nachladen kommt selten ein besonderer Pfeil. Alle haben dieselbe Chance, und man sieht ihn am Bogen.
+- **Runden-Überraschung (Schritt 2):** Manche Runden haben eine zufällige Besonderheit, zum Beispiel Sprungfelder oder bewegliche Plattformen. Sie wird vor dem Start angesagt. Gebaut mit 50 % Chance: Sprungfelder, Turbo-Plattformen, schmale Brücken.
+- **Glückspfeil (Schritt 3):** Beim Nachladen kommt selten ein besonderer Pfeil. Alle haben dieselbe Chance, und man sieht ihn am Bogen. Gebaut mit 12 % Chance: golden, fällt nicht, trifft leichter.
 - **Waffe loswerden (Etappe 2):** Auf Tastendruck tauscht man sie gegen einen Gegenstand am Boden.
 - **Kombinationen nachladen:** nur, wenn beide Zutaten nachladbar sind.
 - **Geister (Etappe 3):** Zuerst wird die Tausch-Variante gebaut: Wer mit dem Amboss trifft, lebt wieder.
@@ -50,7 +60,6 @@ Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwa
 - 10 Runden am Stück ohne Fehler, allerdings nur mit Abstürzen. Danach 9 weitere Runden mit 4 Pfeiltreffern und 5 Schubs-Stürzen.
 - Beide Seiten sahen jeden Treffer gleich. Kein Pfeil sah wie ein Treffer aus, ohne einer zu sein (14 Pfeile).
 - [x] Tim findet das Spannen und das Pfeiltempo gut.
-- [ ] Tims Urteil zum Maustempo. 40 % waren viel zu schnell, jetzt sind es 12 %.
 
 **Nachbesserung nach Tims erstem Test (23.12.2026):**
 
@@ -62,67 +71,47 @@ Tims Auftrag: Bei offenen Fragen gilt die Antwort, die mehr Spaß macht und etwa
 - [x] Zwei-Spieler-Test mit etwa 100 ms: 4 Runden ohne Fehler, 3 Pfeiltreffer, 1 Schubs-Sturz, von beiden gleich gesehen. Zweimal zeigte der Schütze einen Pfeil, der nicht zählte, weil er im selben Moment selbst ausschied.
 - Idee: Armbrust als eigene Waffe für später. Immer volle Kraft, aber langsames Spannen.
 
-- [ ] Mit echter Maus testen. Im Test wurde der Blick per Skript gedreht.
-- [ ] Neu bewerten, ob ein Treffer genügen soll.
+## Schritt 2: Map mit Höhen und Hindernissen (gebaut)
 
-## Schritt 2: Map mit Höhen und Hindernissen
+- [x] Mittelinsel und acht Startinseln auf Höhen von 0 bis 12. Jede ist ohne Sprint erreichbar.
+- [x] Vier orange Stege, die man nur mit Sprint schafft. Im Test fiel man gehend jedes Mal, mit Sprint klappte es jedes Mal.
+- [x] Drei bewegliche Plattformen: zwei Fähren und ein Aufzug.
+- [x] Unebenes zum Rutschen: lange Rutschbahn, zweite Rampe, Buckelbrücke, Hügel in der Mitte.
+- [x] Zwei Sprungfelder in der Mitte, vier weitere als Überraschung.
+- [x] Deckung: Mauern, Kisten, Säulen.
+- [x] Pfeile bleiben in Inseln und Hindernissen stecken.
+- [x] Kein Startplatz sieht einen anderen (alle Paare per Skript geprüft).
+- [x] Startplätze, Sturzgrenze und Schussgrenze an die Höhen angepasst.
+- [x] Runden-Überraschungen.
+- [ ] Prüfen, dass man sich nirgends dauerhaft verstecken oder hängen bleiben kann. In den Tests blieb kein Testspieler hängen, gezielt gesucht wurde nicht. Eine Runde endet spätestens nach 90 Sekunden.
 
-- [ ] Inseln auf verschiedenen Höhen. Jede bleibt mit normalem Sprung, Rampe oder Treppe erreichbar.
-- [ ] Hindernisse als Deckung: Mauern, Felsen, Kisten, Säulen.
-- [x] Pfeile bleiben in Inseln stecken. Für Hindernisse gilt das automatisch, wenn sie im Ordner `Arena` liegen.
-- [ ] Arena vergrößern. In der Ego-Sicht wirkt die jetzige klein, und lange freie Schusslinien machen den Start unfair.
-- [ ] Startplätze so legen, dass sich zu Rundenbeginn niemand direkt im Schussfeld hat.
-- [ ] Startplätze und Sturzgrenze an die neuen Höhen anpassen. Bisher liegt jeder Boden auf Höhe 0.
-- [ ] Prüfen, dass man sich nirgends dauerhaft verstecken oder hängen bleiben kann.
-- [ ] Runden-Überraschungen: Sprungfelder, bewegliche Plattformen, schmale Brücken.
+## Movement: Sprint und Slide (gebaut)
 
-**Fertig, wenn:** man jede Insel erreicht, Deckung wirklich schützt und die Runden nicht zu lang werden.
+- [x] **Sprint** auf Umschalt: Tempo 30 statt 20. Nicht beim Spannen. In der Luft behält man das Tempo vom Absprung.
+- [x] **Slide** auf C oder Strg, nur aus dem Sprint. Auf ebenem Boden etwa 20 Studs weit, auf der Rutschbahn über 40.
+- [x] Rutschend fliegen Pfeile in Kopfhöhe vorbei, tiefe treffen.
+- [x] Schubs aus dem Rutschen wirft weiter.
+- [x] Mit etwa 100 ms Verzögerung getestet.
+- Ideen für später: Doppelsprung, an Kanten hochziehen, kurzer Ausweichschritt.
 
-## Movement: Sprint, Slide und mehr
+## Schritt 3: Nachladen (gebaut)
 
-Tims Wunsch vom 23.12.2026: Es soll Dinge geben, die das Bewegen spannender machen. **Noch nichts davon ist gebaut.** Ob zuerst das Movement oder die Map kommt, ist Tim egal. Vorschlag: nach der Map aus Schritt 2, weil Rutschen und Sprinten erst mit Höhen und Deckung richtig zur Geltung kommen.
+- [x] Bogen: 3 Schüsse, 2 Sekunden Ladezeit, beliebig oft. Werte in `Config`.
+- [x] R lädt nach. Ist der Bogen leer, genügt der Versuch zu schießen oder zu spannen.
+- [x] Beim Nachladen kann man laufen, springen und schubsen, aber nicht schießen.
+- [x] Der Server entscheidet, wann nachgeladen ist.
+- [x] Anzeige für Schüsse und Ladefortschritt, Texte angepasst.
+- [x] Glückspfeil.
+- [x] Für alle sechs Gegenstände festgelegt, siehe Tabelle im `SPIELPLAN.md`, Abschnitt 3. Eingebaut wird es mit der jeweiligen Waffe.
 
-- [ ] **Sprint** (von Tim): schneller laufen. Beim Spannen des Bogens geht er nicht.
-- [ ] **Slide** (von Tim): aus dem Sprint heraus rutschen.
-- [ ] Beides auf Server und Client gleich berechnen, wie den Schubs, und mit 100 ms Verzögerung testen.
-- [ ] Prüfen, ob die Lücken zwischen den Inseln mit Sprint noch spannend sind.
+**Testergebnis für Schritt 2, 3 und Movement:** 22 Runden mit drei automatischen Spielern bei etwa 100 ms Ping. Keine Fehler, kein Ruckler über 3 Studs, alle drei sahen dieselben Ausfälle. Davor 13 Runden mit vier Spielern ohne Verzögerung, ohne Fehler, aber mit zwei Rucklern. Die flachere Trefferzone beim Rutschen kam danach und wurde nur allein getestet. Vier Spieler mit Verzögerung wurden nur vor den letzten Korrekturen getestet, da ruckelte es am Startplatz.
 
-Vorschläge für die Details, noch nicht mit Tim besprochen:
+## Schritt 4: Spielplan anpassen (erledigt)
 
-- Sprint auf Umschalt, Slide auf Strg oder C.
-- Beim Slide ist man flacher, sodass hohe Pfeile vorbeifliegen. Danach kurze Pause, damit niemand dauernd rutscht.
-- Schubs aus dem Slide wirft Gegner weiter.
-- Weitere Ideen: Doppelsprung, an Kanten hochziehen, kurzer Ausweichschritt.
-
-## Schritt 3: Nachladen
-
-- [ ] Pro Waffe festlegen: nachladbar ja oder nein, Schüsse pro Ladung, Ladezeit. Alles in `Config`.
-- [ ] Taste R lädt nach, beliebig oft. Ist die Waffe leer, startet das Nachladen beim nächsten Schussversuch von selbst.
-- [ ] Beim Nachladen kann man nicht schießen, aber laufen, springen und schubsen.
-- [ ] Der Server entscheidet, wann nachgeladen ist.
-- [ ] Anzeige für Schüsse und Ladefortschritt.
-- [ ] Texte anpassen, zum Beispiel „Keine Pfeile mehr. Schubsen mit F!".
-
-Vorschlag, welche Gegenstände nachladbar sind. Von Tim festgelegt sind nur Bogen und Schwarzes Loch:
-
-| Gegenstand | Nachladbar? | Warum |
-|---|---|---|
-| Bogen | **ja (von Tim)** | Man legt einen neuen Pfeil ein |
-| Schwarzes Loch | **nein (von Tim)** | Einmalige, sehr starke Wirkung |
-| Enterhaken | ja | Das Seil wird wieder eingezogen |
-| Schrumpfstrahl | ja, langsam | Er lädt sich auf |
-| Bombe | nein | Geworfen ist geworfen |
-| Eis | nein | Wird verbraucht |
-
-- [ ] Glückspfeil einbauen.
-- [ ] Regel für Kombinationen: Nachladbar nur, wenn beide Zutaten nachladbar sind, also Harpune und Pfeilregen.
-
-## Schritt 4: Spielplan anpassen
-
-- [ ] `SPIELPLAN.md` nach Tims Entscheidungen überarbeiten: Abschnitte 2 (Kamera, gleiche Höhe, waagerechte Schüsse), 3 (Benutzungen und Aufheben) und 5 (Map).
-- [ ] Alle 15 Kombinationen einmal in der Ego-Sicht durchdenken. Platztausch, Wurmloch und Eisstrudel können dort verwirren.
-- [ ] Geist und Amboss prüfen: Der Schatten am Boden ist in der Ego-Sicht schwerer zu sehen.
-- [ ] Steuerung für Handy und Controller neu planen. „Rechten Stick loslassen zum Schießen" passt nicht zur Ego-Sicht.
+- [x] `SPIELPLAN.md` Abschnitte 1 bis 5 überarbeitet.
+- [x] Alle 15 Kombinationen in der Ego-Sicht durchdacht, nur auf dem Papier.
+- [x] Amboss: Lichtsäule und Warnung im Bild statt nur Schatten.
+- [x] Steuerung für Handy und Controller geplant. Gebaut wird sie in Etappe 5.
 
 ## Danach: weiter mit den Etappen im Spielplan
 
@@ -135,7 +124,6 @@ Vorschlag, welche Gegenstände nachladbar sind. Von Tim festgelegt sind nur Boge
 
 ## Noch offen aus Etappe 1
 
-- [ ] Gegnerische Pfeile erscheinen bei 100 ms Verzögerung erst etwa 14 Studs vor dem Schützen. In der Ego-Sicht fällt das stärker auf. Ideen: kurzes Spannen vor dem Schuss oder ein langsamerer Pfeil.
-- [ ] Über Pfeile springen ist eingebaut, aber nicht gezielt getestet.
-- [ ] Mit mehr als zwei Spielern testen.
-- [ ] `etappe-1.rbxl` als Sicherung vom alten Stand speichern, **bevor** der Umbau beginnt (macht Tim).
+- [ ] Gegnerische Pfeile erscheinen bei 100 ms Verzögerung erst etwa 14 Studs vor dem Schützen. Inzwischen warnt das leuchtende Spannen vorher. Neu bewerten, wenn Tim gegen echte Gegner gespielt hat.
+- [x] Über Pfeile springen: gezielt getestet, funktioniert.
+- [x] Mit mehr als zwei Spielern testen: drei und vier. Fünf bis acht sind noch offen.

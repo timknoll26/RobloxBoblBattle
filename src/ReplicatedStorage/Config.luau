@@ -4,23 +4,35 @@
 return {
 	Round = {
 		MinPlayers = 2,
-		StartTime = 2, -- so lange kann man nach dem Start noch nicht angreifen
-		MaxTime = 60, -- danach unentschieden
+		StartTime = 3, -- so lange kann man nach dem Start noch nicht angreifen
+		MaxTime = 90, -- danach unentschieden
 		EndTime = 4, -- Pause zwischen zwei Runden
 	},
 
 	Arena = {
-		MainDiameter = 40,
-		SmallDiameter = 16,
-		SmallCount = 6,
-		Gap = 6, -- Luecke zwischen Mitte und kleiner Insel
+		MainRadius = 18, -- Insel in der Mitte
+		IslandRadius = 10,
+		RingRadius = 52, -- so weit sind die acht Inseln von der Mitte weg
+		Heights = { 0, 6, 12, 6, 0, 3, 8, 4 }, -- Hoehe jeder Insel im Kreis, die Mitte liegt auf 0
 		Thickness = 4,
+		OverviewRadius = 64, -- das muss von oben ins Bild passen
 		KillY = -25, -- tiefer heisst: abgestuerzt
+		NoShootY = -3, -- wer tiefer faellt, kann nicht mehr schiessen
+		PadSpeed = 108, -- so schnell schiesst ein Sprungfeld nach oben
+		PadCooldown = 0.5,
+		MoverPeriod = 7, -- so lange braucht eine Plattform hin und zurueck
+	},
+
+	Surprise = { -- zufaellige Besonderheit einer Runde
+		Chance = 0.5,
+		TurboPeriod = 3.5,
+		NarrowWidth = 1.6, -- so schmal werden die Bruecken
 	},
 
 	Camera = { -- Ego-Sicht
 		FieldOfView = 75,
 		MouseSpeed = 0.12, -- 1 waere das normale Roblox-Tempo
+		SprintFieldOfView = 84, -- weiterer Blick beim Sprinten und Rutschen
 		EyeHeight = 1.5, -- ueber der Mitte der Figur; von hier fliegen auch die Pfeile los
 	},
 
@@ -33,7 +45,23 @@ return {
 
 	Movement = {
 		WalkSpeed = 20,
+		SprintSpeed = 30,
+		SpawnFreeze = 0.6, -- so lange steht man nach dem Erscheinen fest
 		JumpHeight = 7.2,
+	},
+
+	Slide = { -- Rutschen aus dem Sprint
+		StartSpeed = 40,
+		MaxSpeed = 55, -- schneller wird man auch bergab nicht
+		EndSpeed = 15, -- langsamer heisst: Rutschen vorbei
+		Friction = 32, -- so viel Tempo verliert man pro Sekunde
+		Slope = 110, -- so stark ziehen Haenge nach unten und bremsen bergauf
+		Steer = 2, -- wie gut man beim Rutschen lenken kann
+		MinTime = 0.25,
+		Cooldown = 0.7,
+		Lower = 1.3, -- so viel flacher ist man
+		MaxJumpSpeed = 36, -- Tempo, das ein Sprung aus dem Rutschen hoechstens mitnimmt
+		PushFactor = 1.4, -- Schubs aus dem Rutschen wirft weiter
 	},
 
 	Push = {
@@ -49,7 +77,11 @@ return {
 	},
 
 	Bow = {
-		Uses = 3,
+		Uses = 3, -- Schuesse pro Ladung
+		Reloadable = true,
+		ReloadTime = 2,
+		LuckyChance = 0.12, -- so oft liegt nach dem Nachladen ein Glueckspfeil bereit
+		LuckyHitRadius = 2.6, -- er trifft leichter und faellt nicht
 		Cooldown = 0.4,
 		DrawTime = 0.9, -- so lange dauert es, den Bogen ganz aufzuspannen
 		DrawWalkSpeed = 9, -- Lauftempo beim Spannen
@@ -64,12 +96,15 @@ return {
 	Body = { -- Trefferzone: senkrechte Linie, Hoehen ueber den Fuessen
 		Bottom = 1,
 		Top = 4.2,
+		SlideTop = 1.8, -- beim Rutschen
 	},
 
 	Hints = {
 		PushTime = 1, -- so lange zeigt der rote Balken, woher ein Schubs kam
 		OutTime = 3.5, -- so lange steht da, warum man raus ist
 	},
+
+	LuckyColor = Color3.fromRGB(255, 225, 80), -- Glueckspfeil
 
 	Colors = {
 		Color3.fromRGB(235, 50, 50),

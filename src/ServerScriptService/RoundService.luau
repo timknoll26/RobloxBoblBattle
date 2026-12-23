@@ -11,8 +11,6 @@ local SpawnService = require(script.Parent.SpawnService)
 
 local RoundService = {}
 
-local PRACTICE_AMMO = 999
-
 local state: Configuration
 local outEvent: RemoteEvent
 local alive: { [Player]: boolean } = {}
@@ -71,11 +69,12 @@ local function checkOut()
 end
 
 local function practice()
+	ArenaService.reset(false)
 	setState("Warten", "Warte auf Mitspieler – übe schon mal!")
 	while #readyPlayers() < Config.Round.MinPlayers do
 		for _, player in readyPlayers() do
 			if player.Character == nil then
-				SpawnService.spawn(player, Vector3.zero, PRACTICE_AMMO, time())
+				SpawnService.spawn(player, SpawnService.points(1)[1], time())
 			end
 		end
 		task.wait(0.25)
@@ -83,13 +82,14 @@ local function practice()
 end
 
 local function playRound(number: number)
-	ArenaService.reset()
 	alive = {}
 	local players = readyPlayers()
 	for _, player in Players:GetPlayers() do
 		SpawnService.remove(player)
 	end
-	setState("Start", "Runde " .. number)
+	local surprise = ArenaService.reset(true)
+	local title = "Runde " .. number .. (if surprise then " · " .. surprise else "")
+	setState("Start", title)
 
 	local points = SpawnService.points(#players)
 	local waiting = #players
@@ -97,7 +97,7 @@ local function playRound(number: number)
 	for index, player in players do
 		task.spawn(function()
 			-- Angreifen geht erst, wenn alle da sind.
-			if SpawnService.spawn(player, points[index], Config.Bow.Uses, math.huge) then
+			if SpawnService.spawn(player, points[index], math.huge) then
 				spawned[player] = true
 			end
 			waiting -= 1
@@ -118,7 +118,7 @@ local function playRound(number: number)
 	end
 	if #survivors() < 2 then return end -- jemand ist beim Laden gegangen
 
-	setState("Start", "Runde " .. number, attackFrom)
+	setState("Start", title, attackFrom)
 	while time() < attackFrom do
 		task.wait()
 	end

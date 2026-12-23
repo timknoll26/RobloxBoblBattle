@@ -8,18 +8,18 @@ Stand: 23.12.2026. Diese Datei ist für Tim und für Claude Code.
 
 ## Wo wir stehen
 
-- **Spielbar:** Map, Ego-Sicht, Laufen, Springen, Schubsen, Bogen, Rundenablauf.
+- **Spielbar:** Map mit Höhen, Ego-Sicht, Sprint, Rutschen, Springen, Schubsen, Bogen mit Nachladen, Rundenablauf mit Überraschungen.
 - **Tims Urteil zur alten Fassung:** Der starre Blick von oben fühlt sich nicht dynamisch an. Das Spiel soll eher ein kleiner Ego-Shooter werden, mit Höhen, Hindernissen und Nachladen.
 - **Entschieden:** Alle spielen in der Ego-Sicht, ein Treffer genügt erst einmal, nachladbare Waffen behält man, der Vorrat ist unbegrenzt.
-- **Schritt 1 (Ego-Perspektive) ist gebaut** und mit zwei automatischen Spielern getestet.
+- **Schritt 1 bis 4 und das Movement sind gebaut** und mit automatischen Spielern getestet.
 - **Offene Fragen** entscheidet Claude so, dass es mehr Spaß macht und etwas Zufall hineinkommt (Tims Auftrag). Die Liste steht in `TODO.md`.
 - **Tims Urteil zur Ego-Sicht:** Spannen und Pfeiltempo sind gut. Die Maus war bei 40 % noch viel zu schnell und steht jetzt auf 12 %. Dazu kurz nachfragen.
-- **Nächster Schritt:** Schritt 2 (eine feste Map mit Höhen und Hindernissen, keine Zufalls-Map). Neu gewünscht ist außerdem spannenderes Movement mit Sprint und Slide, siehe `TODO.md`.
+- **Nächster Schritt:** Tim testet, die Liste steht oben in `TODO.md`. Danach kommt Etappe 2 (Gegenstände und Verschmelzen).
 - **Alter Stand:** Der Code mit der Sicht von oben liegt in Git unter `etappe-1`.
 
 ## So steigst du wieder ein
 
-1. Roblox Studio öffnen und den Ort „Kampf" laden.
+1. Roblox Studio öffnen und den Ort „Battle" laden (in älteren Notizen „Kampf").
 2. In Studio im Assistant prüfen, ob der MCP-Server eingeschaltet ist.
 3. Claude Code im Projektordner starten und schreiben:
 
@@ -65,15 +65,17 @@ ReplicatedStorage/
   Simulation/         läuft gleich auf Server und Client
     init              Einstieg, legt auch die Eingaben an
     Aim               Blickrichtung lesen und prüfen
-    PlayerMovement    Blickrichtung, Schubsen, Weggeschubst-Werden
-    Combat            Waffe benutzen
+    PlayerMovement    Blickrichtung, Sprint, Rutschen, Sprungfelder, Schubsen
+    Combat            Waffe benutzen, spannen, nachladen
+    Movers            bewegliche Plattformen
+    Ground            trifft eine Strecke die Map?
     Projectile        Baustein für fliegende Geschosse und Treffer
   Weapons/Bogen       eine Datei je Waffe
 ServerScriptService/
   Main                startet alles
   RoundService        Rundenablauf: Warten, Start, Kampf, Rundenende
   SpawnService        Farben, Startplätze, Figuren
-  ArenaService        baut die Inseln, räumt auf
+  ArenaService        baut die Map, räumt auf, würfelt die Überraschung
 StarterPlayerScripts/
   Input               schickt die Blickrichtung an die Simulation
   Camera              Ego-Sicht, für Ausgeschiedene die Sicht von oben
@@ -82,7 +84,7 @@ StarterPlayerScripts/
   Effects             Umrisse, Ringe, Pfeilspur
 ```
 
-Zustände wie Munition oder Abklingzeiten stehen als Attribute am `HumanoidRootPart`.
+Zustände wie Munition oder Abklingzeiten stehen als Attribute am `HumanoidRootPart`, die der Bewegung (Sprint, Rutschen) am `Humanoid`.
 
 ## Was wir gelernt haben
 
@@ -92,20 +94,20 @@ Zustände wie Munition oder Abklingzeiten stehen als Attribute am `HumanoidRootP
 - **Geschosse** werden aus Startpunkt, Richtung, Tempo, Schwerkraft und Abschusszeit berechnet. So sind sie überall gleich. Treffer entscheidet nur der Server.
 - **Pfeile starten am Auge,** nicht am Bogen. So fliegen sie genau durch das Fadenkreuz.
 - **Maustempo:** `Vector2Scale` am `MouseBinding` ändern, nicht `Scale`. Dort trägt Roblox den Regler aus dem Menü ein.
+- **Höchstens 1024 Bytes Attribute je Objekt.** Sonst kommt „Attribute total payload exceeds 1024 bytes". Für neue Waffen also auf den Platz achten.
+- **Nach dem Erscheinen steht man 0,6 Sekunden fest.** Sonst läuft die Figur bei Verzögerung in die alte Blickrichtung und fällt von der Startinsel.
+- **Bewegliche Plattformen** sind verankert, ihr Ort hängt nur von `time()` ab. Der Client muss ihre Vorhersage selbst einschalten, das macht `Movers`.
+- **Sprungweiten, gemessen:** gehend etwa 11 Studs, mit Sprint über 14. Sprint-Lücken brauchen also 13 bis 14 Studs, bergab etwas mehr.
+- **Studio darf keine lokalen Adressen abrufen.** Skripte also über das Studio-Werkzeug übertragen und Prüfsummen vergleichen.
 - **In der Simulation verboten:** `Destroy()`, `task.wait()`, `math.random()`, `tick()`. Stattdessen Attribute und `time()`.
 - **Ist das Studio-Fenster minimiert,** bleiben Bildschirmfotos dunkel.
 - **Nicht gespeicherte Änderungen gehen verloren,** wenn Studio neu lädt. Das ist schon einmal passiert, also früh speichern.
 - **Die Meldung zu `rbxassetid://203785492`** in der Ausgabe erscheint bei jedem Start. Die Ursache ist nicht geklärt, einen Schaden haben wir nicht bemerkt.
 
-## Was für Schritt 2 noch umgebaut werden muss
-
-- `ArenaService`, `SpawnService`, `Effects`: gehen davon aus, dass jeder Boden auf Höhe 0 liegt
-- `Combat`: erlaubt Schießen nur über Höhe 0
-
 ## So wurde getestet
 
 - **Allein:** Play in Studio, mit simulierten Tasten und Mausklicks.
-- **Zu zweit:** `StudioTestService:ExecuteMultiplayerTestAsync(2, ...)` mit zwei automatischen Testspielern. Die Verzögerung wurde über `settings().Network` auf je 50 ms hin und zurück gestellt, gemessen wurden etwa 100 ms Ping. Danach wieder auf 0 stellen.
-- **Ergebnis:** steht in `TODO.md` bei Schritt 1.
+- **Zu zweit:** `StudioTestService:ExecuteMultiplayerTestAsync(2, ...)` mit zwei automatischen Testspielern. Die Verzögerung wurde über `settings().Network` auf je 50 ms hin und zurück gestellt, gemessen wurden etwa 100 ms Ping. Danach wieder auf 0 stellen. Die Verzögerung schon einen Moment vor dem Teststart setzen, sonst greift sie nicht. Zur Kontrolle `Player:GetNetworkPing()` prüfen.
+- **Ergebnis:** steht in `TODO.md`.
 - **Tipp für Testspieler:** Laufen lässt sich über `MoveAction.ClickToMoveScriptableBinding` steuern, relativ zur Kamera.
 - Die Testskripte waren vorübergehend und sind nicht im Repo. Für den nächsten Test müssen sie neu geschrieben werden.

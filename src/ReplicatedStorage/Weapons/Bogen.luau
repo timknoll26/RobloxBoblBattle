@@ -8,6 +8,9 @@ local Projectile = require(ReplicatedStorage:WaitForChild("Simulation"):WaitForC
 
 local Bogen = {
 	Uses = Config.Bow.Uses,
+	Reloadable = Config.Bow.Reloadable,
+	ReloadTime = Config.Bow.ReloadTime,
+	LuckyChance = Config.Bow.LuckyChance,
 	Cooldown = Config.Bow.Cooldown,
 	DrawWalkSpeed = Config.Bow.DrawWalkSpeed,
 }
@@ -18,15 +21,16 @@ function Bogen.draw(root: BasePart, now: number): number
 	return if from > 0 then math.clamp((now - from) / Config.Bow.DrawTime, 0, 1) else 0
 end
 
-function Bogen.use(player: Player, root: BasePart, direction: Vector3, now: number)
+function Bogen.use(player: Player, root: BasePart, direction: Vector3, now: number, lucky: boolean)
 	-- Vom Auge aus, damit der Pfeil durch das Fadenkreuz startet.
 	local origin = root.Position + Vector3.yAxis * Config.Camera.EyeHeight
 	Projectile.fire(player, origin, direction, {
 		Speed = Config.Bow.MinSpeed + (Config.Bow.MaxSpeed - Config.Bow.MinSpeed) * Bogen.draw(root, now),
-		Gravity = Config.Bow.Gravity,
+		Gravity = if lucky then 0 else Config.Bow.Gravity,
 		Lifetime = Config.Bow.Lifetime,
 		StickTime = Config.Bow.StickTime,
-		HitRadius = Config.Bow.HitRadius,
+		HitRadius = if lucky then Config.Bow.LuckyHitRadius else Config.Bow.HitRadius,
+		Color = if lucky then Config.LuckyColor else nil,
 		Size = Vector3.new(0.35, 0.35, 4),
 	})
 end

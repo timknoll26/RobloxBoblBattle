@@ -82,6 +82,22 @@ pushEdge.Color = Color3.new(1, 1, 1)
 pushEdge.Parent = pushHint
 pushHint.Parent = gui
 
+-- Ladebalken unter dem Fadenkreuz
+local reloadBar = Instance.new("Frame")
+reloadBar.Name = "ReloadBar"
+reloadBar.AnchorPoint = Vector2.new(0.5, 0.5)
+reloadBar.Position = UDim2.new(0.5, 0, 0.5, 44)
+reloadBar.Size = UDim2.fromOffset(120, 8)
+reloadBar.BackgroundColor3 = Color3.new(0, 0, 0)
+reloadBar.BackgroundTransparency = 0.4
+reloadBar.BorderSizePixel = 0
+reloadBar.Visible = false
+local reloadFill = Instance.new("Frame")
+reloadFill.BackgroundColor3 = FULL_COLOR
+reloadFill.BorderSizePixel = 0
+reloadFill.Parent = reloadBar
+reloadBar.Parent = gui
+
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local lastLook = Vector3.zAxis
@@ -104,7 +120,10 @@ local function updateCrosshair(root: BasePart?)
 	crosshair.Visible = root ~= nil
 	if root == nil then return end
 	local now = time()
+	local reloadFrom = root:GetAttribute("ReloadFrom") or 0
+	reloadFill.Size = UDim2.fromScale(math.clamp((now - reloadFrom) / Config.Bow.ReloadTime, 0, 1), 1)
 	local ready = (root:GetAttribute("Ammo") or 0) > 0
+		and reloadFrom == 0
 		and now >= (root:GetAttribute("UseReadyAt") or 0)
 		and now >= (root:GetAttribute("AttackFrom") or math.huge)
 	for _, line in strokes do
@@ -152,6 +171,7 @@ RunService.RenderStepped:Connect(function()
 		end
 	end
 	updateCrosshair(root)
+	reloadBar.Visible = root ~= nil and (root:GetAttribute("ReloadFrom") or 0) > 0
 	updatePushHint(root)
 	info.Visible = time() < infoUntil
 	local phase = state:GetAttribute("Phase")
@@ -171,10 +191,12 @@ RunService.RenderStepped:Connect(function()
 	if arrows == nil then
 		ammo.Text = ""
 	elseif phase == "Warten" then
-		ammo.Text = "Rechte Maustaste: spannen · Linke: schießen · F: schubsen"
-	elseif arrows > 0 then
-		ammo.Text = "Pfeile: " .. arrows
+		ammo.Text = "Rechts: spannen · Links: schießen · R: nachladen · F: schubsen · Umschalt: sprinten · dabei C: rutschen"
+	elseif root and (root:GetAttribute("ReloadFrom") or 0) > 0 then
+		ammo.Text = "Lädt nach …"
+	elseif arrows <= 0 then
+		ammo.Text = "Leer! Nachladen mit R"
 	else
-		ammo.Text = "Keine Pfeile mehr. Schubsen mit F!"
+		ammo.Text = "Pfeile: " .. arrows .. "/" .. Config.Bow.Uses .. (if root and root:GetAttribute("Lucky") then " · Glückspfeil!" else "")
 	end
 end)

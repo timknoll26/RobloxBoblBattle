@@ -9,6 +9,8 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
+local Ground = require(script.Parent:WaitForChild("Ground"))
+
 local FOLDER_NAME = "Projectiles"
 
 local Projectile = {}
@@ -20,6 +22,7 @@ export type Spec = {
 	StickTime: number,
 	HitRadius: number,
 	Size: Vector3,
+	Color: Color3?, -- sonst die Farbe des Schuetzen
 }
 
 -- Nur innerhalb der Simulation aufrufen.
@@ -29,7 +32,7 @@ function Projectile.fire(owner: Player, origin: Vector3, direction: Vector3, spe
 	local part = Instance.new("Part")
 	part.Name = "Arrow"
 	part.Size = spec.Size
-	part.Color = owner:GetAttribute("Color") or Color3.new(1, 1, 1)
+	part.Color = spec.Color or owner:GetAttribute("Color") or Color3.new(1, 1, 1)
 	part.Material = Enum.Material.Neon
 	part.Anchored = true
 	part.CanCollide = false
@@ -56,7 +59,9 @@ end
 local function hitDistance(root: BasePart, humanoid: Humanoid, from: Vector3, to: Vector3, radius: number): number?
 	local feet = root.Position - Vector3.yAxis * (root.Size.Y / 2 + humanoid.HipHeight)
 	local bottom = feet + Vector3.yAxis * Config.Body.Bottom
-	local height = Config.Body.Top - Config.Body.Bottom
+	-- Beim Rutschen ist man flacher, hohe Pfeile fliegen vorbei.
+	local sliding = (humanoid:GetAttribute("SlideSpeed") or 0) > 0
+	local height = (if sliding then Config.Body.SlideTop else Config.Body.Top) - Config.Body.Bottom
 
 	-- Die zwei Punkte suchen, an denen sich Flugbahn und Koerperlinie am naechsten sind.
 	local path = to - from
@@ -81,17 +86,6 @@ local function tipAt(part: BasePart, t: number): (Vector3, Vector3)
 	return (part:GetAttribute("Origin") :: Vector3) + velocity * t + fall * (t * t / 2) + heading * part.Size.Z, heading
 end
 
--- Trifft die Strecke eine Insel?
-local function hitGround(from: Vector3, to: Vector3): Vector3?
-	local arena = workspace:FindFirstChild("Arena")
-	if arena == nil then return nil end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = { arena }
-	local result = workspace:Raycast(from, to - from, params)
-	return if result then result.Position else nil
-end
-
 local function simulateOne(part: BasePart, deltaTime: number)
 	if part:GetAttribute("StickTime") == nil then return end -- noch nicht ganz geladen
 	local now = time()
@@ -107,9 +101,9 @@ local function simulateOne(part: BasePart, deltaTime: number)
 	local to, heading = tipAt(part, age)
 	-- Am Anfang ab dem Auge pruefen, damit auch ganz nahe Gegner getroffen werden.
 	local from = if age < deltaTime * 1.5 then part:GetAttribute("Origin") :: Vector3 else (tipAt(part, age - deltaTime))
-	local ground = hitGround(from, to)
+	local ground = Ground.cast(from, to - from)
 	if ground then
-		to = ground
+		to = ground.Position
 	end
 	part.CFrame = CFrame.lookAlong(to - heading * part.Size.Z / 2, heading)
 

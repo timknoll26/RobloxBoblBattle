@@ -22,19 +22,17 @@ function SpawnService.assignColor(player: Player)
 	end
 	player:SetAttribute("ColorIndex", index)
 	player:SetAttribute("Color", Config.Colors[index])
+	player.DevEnableMouseLock = false -- Umschalt ist zum Sprinten da
 end
 
 -- Verteilt count Figuren moeglichst weit auseinander.
 function SpawnService.points(count: number): { Vector3 }
-	local small = Config.Arena.SmallCount
-	local offset = math.random(0, small - 1)
+	local islands = #Config.Arena.Heights
+	local offset = math.random(0, islands - 1)
 	local points = {}
-	for i = 0, math.min(count, small) - 1 do
-		local index = (offset + math.floor(i * small / math.min(count, small))) % small + 1
-		table.insert(points, ArenaService.smallIslandCenter(index))
-	end
-	for i = 1, count - small do -- ab dem siebten auf der Mittelinsel
-		table.insert(points, Vector3.new(if i % 2 == 1 then 8 else -8, 0, 0))
+	for i = 0, count - 1 do
+		local index = (offset + math.floor(i * islands / math.max(count, 1))) % islands + 1
+		table.insert(points, ArenaService.spawnPoint(index))
 	end
 	return points
 end
@@ -100,7 +98,7 @@ function SpawnService.remove(player: Player)
 end
 
 -- Laedt eine neue Figur mit Bogen. Gibt false zurueck, wenn der Spieler inzwischen weg ist.
-function SpawnService.spawn(player: Player, position: Vector3, ammo: number, attackFrom: number): boolean
+function SpawnService.spawn(player: Player, position: Vector3, attackFrom: number): boolean
 	SpawnService.remove(player)
 	local ok, problem = pcall(function()
 		player:LoadCharacterWithHumanoidDescriptionAsync(description(player:GetAttribute("Color") or Color3.new(1, 1, 1)))
@@ -118,15 +116,30 @@ function SpawnService.spawn(player: Player, position: Vector3, ammo: number, att
 	-- Wichtig: Mit gesetztem Fokus sagt der Client die eigene Figur nicht voraus.
 	player.ReplicationFocus = nil
 
-	humanoid.WalkSpeed = Config.Movement.WalkSpeed
+	humanoid.WalkSpeed = 0 -- das Lauftempo setzt PlayerMovement
 	humanoid.UseJumpPower = false
 	humanoid.JumpHeight = Config.Movement.JumpHeight
 	humanoid.AutoRotate = false -- die Figur schaut immer dorthin, wo man zielt
 
-	local look = if position.Magnitude > 1 then -position.Unit else Vector3.zAxis
+	local look = -Vector3.new(position.X, 0, position.Z).Unit -- zur Mitte
+	for name, value in {
+		MoveFrom = time() + Config.Movement.SpawnFreeze,
+		StandHip = humanoid.HipHeight,
+		Sprinting = false,
+		SlideHeld = false,
+		SlideSpeed = 0,
+		SlideDirection = Vector3.zAxis,
+		SlideSince = 0,
+		SlideReadyAt = 0,
+		PadReadyAt = 0,
+	} :: { [string]: any } do
+		humanoid:SetAttribute(name, value)
+	end
 	for name, value in {
 		Weapon = "Bogen",
-		Ammo = ammo,
+		Ammo = Config.Bow.Uses,
+		ReloadFrom = 0,
+		Lucky = false,
 		AttackFrom = attackFrom,
 		UseHeld = false,
 		UseReadyAt = 0,

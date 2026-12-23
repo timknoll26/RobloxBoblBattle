@@ -11,7 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
 local player = Players.LocalPlayer
-local RADIUS = Config.Arena.MainDiameter / 2 + Config.Arena.Gap + Config.Arena.SmallDiameter
+local RADIUS = Config.Arena.OverviewRadius
 
 local function overviewCFrame(viewport: Vector2): CFrame
 	local pitch = math.rad(Config.Overview.Pitch)
@@ -23,7 +23,7 @@ local function overviewCFrame(viewport: Vector2): CFrame
 	local distance = 0
 	for step = 0, 35 do
 		local angle = math.rad(step * 10)
-		for _, height in { 0, 6 } do
+		for _, height in { 0, 16 } do
 			local point = Vector3.new(math.cos(angle) * RADIUS, height, math.sin(angle) * RADIUS)
 			local towards = point:Dot(back)
 			distance = math.max(distance, math.abs(point.X) / tanX + towards, math.abs(point:Dot(up)) / tanY + towards)
@@ -69,7 +69,7 @@ local function startOverview(camera: Camera)
 	UserInputService.MouseIconEnabled = true
 end
 
-RunService:BindToRenderStep("ArenaCamera", Enum.RenderPriority.Camera.Value + 1, function()
+RunService:BindToRenderStep("ArenaCamera", Enum.RenderPriority.Camera.Value + 1, function(deltaTime: number)
 	local camera = workspace.CurrentCamera
 	if camera.ViewportSize.Y < 1 then return end
 
@@ -80,6 +80,9 @@ RunService:BindToRenderStep("ArenaCamera", Enum.RenderPriority.Camera.Value + 1,
 		if root ~= shownRoot then
 			startEgo(camera, root, humanoid)
 		end
+		local fast = humanoid:GetAttribute("Sprinting") or (humanoid:GetAttribute("SlideSpeed") or 0) > 0
+		local wanted = if fast then Config.Camera.SprintFieldOfView else Config.Camera.FieldOfView
+		camera.FieldOfView += (wanted - camera.FieldOfView) * math.min(1, deltaTime * 10)
 		return
 	end
 

@@ -10,6 +10,7 @@ local CONTEXT_NAME = "GameplayContext"
 local GROUPS: { any } = {
 	require(script:WaitForChild("PlayerMovement")),
 	require(script:WaitForChild("Combat")),
+	require(script:WaitForChild("Movers")),
 }
 
 local module = {}
