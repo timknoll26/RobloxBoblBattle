@@ -38,6 +38,7 @@ Nächstes ansteht. Baue noch nichts, bis ich "Start" sage.
 - `ERLEDIGT.md`: was schon gebaut ist, mit Testergebnissen und alten Entscheidungen
 - `SPIELPLAN.md`: die ursprüngliche Spielidee mit allen Waffen und Etappen
 - `src/`: Kopie aller Skripte aus Studio
+- `pic/`: Tims Vorlagen für den neuen Look, nur auf seinem PC und nicht im Repo
 
 ## Regeln der Zusammenarbeit
 

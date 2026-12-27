@@ -27,7 +27,17 @@ Fertige Schritte und Testergebnisse stehen in `ERLEDIGT.md`. Wo diese Datei dem 
 
 **Aussehen**
 
-- [ ] **Neuer Look für das ganze Spiel:** Die Grafik passt insgesamt noch nicht. Zuerst einen anderen Stil festlegen, danach richtet sich die ganze Map.
+- [ ] **Neuer Look für das ganze Spiel:** Die Grafik passt insgesamt noch nicht. Zuerst den Stil festlegen, danach richtet sich die ganze Map.
+  - **Vorlage:** Tims vier Bilder im Ordner `pic/` (aus „Bopl Battle"). Vor dem Bauen ansehen. Sie liegen nur auf Tims PC, weil sie fremdes Eigentum sind und das Repo öffentlich ist.
+  - **Das fällt auf den Bildern auf:**
+    - gezeichneter Comic-Look mit dünnen dunklen Umrissen und flachen, kräftigen Farben
+    - Inseln in runden Formen (Kapseln und Kugeln), knallgrüner Rand aus spitzen Blättern, innen große Steine in Braun und Grau
+    - strahlend blauer Himmel mit gemalten, runden Wolken und weißen Würfeln
+    - unten Meer, in dem sich alles spiegelt
+    - Farbkleckse in den Spielerfarben auf den Inseln
+    - Effekte wie gezeichnet: schwarze Rauchwolken, weiße Wirbel, helle Blitze
+    - Menü mit dicken Rahmen, runden Feldern und handgeschriebener Schrift
+  - Nur den Stil als Vorbild nehmen, keine Figuren, Bilder oder Formen übernehmen.
 - [ ] **Pilze:** Sie sehen noch viel zu albern („goofy") aus.
 
 **Fehler**
@@ -41,7 +51,7 @@ Fertige Schritte und Testergebnisse stehen in `ERLEDIGT.md`. Wo diese Datei dem 
 Claudes Vorschlag steht jeweils dahinter. Ohne andere Antwort wird er gebaut.
 
 1. **Welche Gegenstände gibt es?** *Vorschlag: Zuerst nur der Bogen, bis er sich richtig gut anfühlt. Danach Bombe und Enterhaken zum Aufsammeln, als Extra neben dem Bogen.*
-2. **Welcher Stil?** *Gebaut sind bunte, runde Comic-Inseln am Himmel. Tim möchte einen anderen Look (27.12.2026), welcher ist noch offen.*
+2. **Welcher Stil?** *Gebaut sind bunte, runde Comic-Inseln am Himmel. Tim möchte einen anderen Look (27.12.2026), die Vorlage sind seine Bilder in `pic/`.*
 3. **Wie heißt das Spiel?** „Kombo-Inseln" passt ohne Kombinationen nicht mehr. *Vorschlag: vor dem Veröffentlichen drei Namen aussuchen und Freunde fragen.*
 4. **Soll man etwas für Robux kaufen können?** *Vorschlag: zuerst nicht. Später höchstens Aussehen, nie Vorteile und keine Zufallskisten.*
 
