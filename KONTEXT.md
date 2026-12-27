@@ -16,7 +16,7 @@ Stand: 27.12.2026. Diese Datei ist für Tim und für Claude Code.
 - **Tims Urteil zur Ego-Sicht:** Spannen und Pfeiltempo sind gut. Die Maus war viel zu schnell, weil die Bremse bis 23.12.2026 nie wirkte. Jetzt steht sie auf 0,33, das fand Tim gut.
 - **Neu festgelegt (Tim, 23.12.2026):** erst ein einfacher Modus ohne Verschmelzen, keine Bots, nur PC.
 - **Neues Aussehen (Tim, 27.12.2026):** Texturen, gemalter Himmel, weiche Schatten, Spiegelwasser, Lichtstrahlen, Teilchen, Unschärfe und Farbstimmung sind gebaut. Einzelheiten in `TODO.md`, Abschnitt „Look-Paket".
-- **Nächster Schritt:** Tim testet Paket 1 bis 3 und das neue Aussehen. Paket 4 (`TODO.md`) erst nach seinem Okay.
+- **Nächster Schritt:** Tims Rückmeldungen vom 27.12.2026, ganz oben in `TODO.md`. Bauen erst, wenn er es sagt. Paket 4 (`TODO.md`) erst nach seinem Okay.
 - **Alter Stand:** Der Code mit der Sicht von oben liegt in Git unter `etappe-1`.
 
 ## So steigst du wieder ein

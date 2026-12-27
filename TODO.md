@@ -1,6 +1,6 @@
 # ToDo: Vom Prototyp zum Spiel
 
-Stand: 27.12.2026. **Paket 1 bis 3 und das Look-Paket sind gebaut und warten auf Tims Test.** Mit Paket 4 geht es erst nach seinem Okay los.
+Stand: 27.12.2026. **Paket 1 bis 3 und das Look-Paket sind gebaut. Tim hat getestet, seine Rückmeldungen kommen als Nächstes dran.** Mit Paket 4 geht es erst nach seinem Okay los.
 
 Fertige Schritte und Testergebnisse stehen in `ERLEDIGT.md`. Wo diese Datei dem `SPIELPLAN.md` widerspricht, gilt diese Datei.
 
@@ -14,12 +14,34 @@ Fertige Schritte und Testergebnisse stehen in `ERLEDIGT.md`. Wo diese Datei dem 
 - **Ein Match hat etwa 7 Runden.** Punkte gibt es fürs Überleben und fürs Erwischen. Gleichstand auf dem Treppchen wird im Stechen entschieden.
 - **Der Plan:** gut aussehen, wirklich spielbar sein, Lust auf mehr machen.
 
+## Als Nächstes: Tims Rückmeldungen (27.12.2026, noch nichts davon gebaut)
+
+**Steuerung**
+
+- [ ] **Bogen:** Rechte Maustaste halten spannt wie bisher. Neu: Beim Loslassen schießt er. Bisher schießt die linke Maustaste.
+- [ ] **Nahkampf (Schubsen) auf die linke Maustaste.** Bisher liegt er auf F. Die Tastenhilfe unten im Bild mit ändern.
+
+**Map**
+
+- [ ] **Plattformen zwischen den Inseln größer machen.** Sie sind zu klein, man fällt zu leicht runter.
+
+**Aussehen**
+
+- [ ] **Neuer Look für das ganze Spiel:** Die Grafik passt insgesamt noch nicht. Zuerst einen anderen Stil festlegen, danach richtet sich die ganze Map.
+- [ ] **Pilze:** Sie sehen noch viel zu albern („goofy") aus.
+
+**Fehler**
+
+- [ ] **Fahne:** Die einzelnen Rechtecke hängen beim Wehen nicht zusammen.
+- [ ] **Windmühle:** Das Holz und die Flügel daran sind fehlerhaft („buggen").
+- [ ] **Siegertreppchen:** Man sieht sich selbst von hinten. Man soll sich von vorne sehen.
+
 ## Diese Fragen entscheidet Tim
 
 Claudes Vorschlag steht jeweils dahinter. Ohne andere Antwort wird er gebaut.
 
 1. **Welche Gegenstände gibt es?** *Vorschlag: Zuerst nur der Bogen, bis er sich richtig gut anfühlt. Danach Bombe und Enterhaken zum Aufsammeln, als Extra neben dem Bogen.*
-2. **Welcher Stil?** *Nach Vorschlag gebaut: bunte, runde Comic-Inseln am Himmel. Gefällt er Tim?*
+2. **Welcher Stil?** *Gebaut sind bunte, runde Comic-Inseln am Himmel. Tim möchte einen anderen Look (27.12.2026), welcher ist noch offen.*
 3. **Wie heißt das Spiel?** „Kombo-Inseln" passt ohne Kombinationen nicht mehr. *Vorschlag: vor dem Veröffentlichen drei Namen aussuchen und Freunde fragen.*
 4. **Soll man etwas für Robux kaufen können?** *Vorschlag: zuerst nicht. Später höchstens Aussehen, nie Vorteile und keine Zufallskisten.*
 
