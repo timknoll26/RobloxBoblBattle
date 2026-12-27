@@ -1,6 +1,6 @@
 # Kontext: Wiedereinstieg ins Projekt
 
-Stand: 23.12.2026. Diese Datei ist für Tim und für Claude Code.
+Stand: 27.12.2026. Diese Datei ist für Tim und für Claude Code.
 
 ## In einem Satz
 
@@ -15,7 +15,8 @@ Stand: 23.12.2026. Diese Datei ist für Tim und für Claude Code.
 - **Offene Fragen** entscheidet Claude so, dass es mehr Spaß macht und etwas Zufall hineinkommt (Tims Auftrag). Die bisherigen Entscheidungen stehen in `ERLEDIGT.md`.
 - **Tims Urteil zur Ego-Sicht:** Spannen und Pfeiltempo sind gut. Die Maus war viel zu schnell, weil die Bremse bis 23.12.2026 nie wirkte. Jetzt steht sie auf 0,33, das fand Tim gut.
 - **Neu festgelegt (Tim, 23.12.2026):** erst ein einfacher Modus ohne Verschmelzen, keine Bots, nur PC.
-- **Nächster Schritt:** Tim testet Paket 1 bis 3. Paket 4 (`TODO.md`) erst nach seinem Okay.
+- **Neues Aussehen (Tim, 27.12.2026):** Texturen, gemalter Himmel, weiche Schatten, Spiegelwasser, Lichtstrahlen, Teilchen, Unschärfe und Farbstimmung sind gebaut. Einzelheiten in `TODO.md`, Abschnitt „Look-Paket".
+- **Nächster Schritt:** Tim testet Paket 1 bis 3 und das neue Aussehen. Paket 4 (`TODO.md`) erst nach seinem Okay.
 - **Alter Stand:** Der Code mit der Sicht von oben liegt in Git unter `etappe-1`.
 
 ## So steigst du wieder ein
@@ -54,7 +55,8 @@ Nur im Ort und nicht in `src/` stehen:
 
 - `Workspace.AuthorityMode = Server`
 - `Players.CharacterAutoLoads = false`
-- Licht und Himmel: Mond und Sonne aus, Glanz auf 0, `ClockTime` 14.6, `Brightness` 2.6, dazu die Effekte `Farben` (kräftigere Farben) und `Leuchten` (leichter Schein). `Lighting.Atmosphere` färbt alles blau, sonst sieht der Himmel unten wie ein grauer Boden aus.
+- Licht, Himmel und die Materialien im `MaterialService`. Alle Werte stehen in `ServerStorage.Licht`. Nach einer Änderung dort in der Befehlszeile von Studio ausführen: `require(game.ServerStorage.Licht:Clone())()`
+- Die Bilder für Himmel, Materialien und Teilchen. Sie liegen in Tims Roblox-Konto. `ServerStorage.Texturen` hat sie berechnet und kann sie neu berechnen.
 - Bodenplatte und Startpunkt der Vorlage sind gelöscht. Die Inseln baut `ArenaService` beim Start, im Bearbeiten-Modus ist die Welt deshalb leer.
 
 Die Skripte `Client` und `Server` unter `Simulation` sind normale `Script`-Objekte mit `RunContext` Client beziehungsweise Server.
@@ -81,6 +83,9 @@ ServerScriptService/
   LobbyService        Lobby mit Zielscheiben, Hindernislauf und Feldern
   MatchFinder         sucht einen anderen Server (nur im veröffentlichten Spiel)
   PodiumService       Siegertreppchen
+ServerStorage/         Werkzeuge für Studio, laufen nicht im Spiel
+  Texturen            berechnet Texturen, Himmel und Teilchenbilder und lädt sie hoch
+  Licht               stellt Licht, Himmel und Materialien im Ort ein
 StarterPlayerScripts/
   Input               schickt die Blickrichtung an die Simulation
   Camera              Ego-Sicht, für Ausgeschiedene die Sicht von oben
@@ -92,6 +97,9 @@ StarterPlayerScripts/
   Wind                leichte Windspuren beim Rutschen
   Decor               Baustein für Verzierungen, die an einem Mapteil hängen
   Scenery             wie Inseln, Mauern, Wahrzeichen und Himmel aussehen
+  Reflection          Baustein für Spiegelbilder im Wasser
+  PostFx              Bewegungsunschärfe und Farbstimmung
+  Particles           Pollen, Staub und Funken
 ```
 
 Zustände wie Munition oder Abklingzeiten stehen als Attribute am `HumanoidRootPart`, die der Bewegung (Sprint, Rutschen) am `Humanoid`.
@@ -106,6 +114,14 @@ Zustände wie Munition oder Abklingzeiten stehen als Attribute am `HumanoidRootP
 - **Figuren haben neue Gelenke** (`AnimationConstraint`). `Transform` zu setzen wirkt nicht, auch die alte Rutschhaltung hat deshalb nie gewirkt. Für Haltungen `IKControl` benutzen.
 - **Töne:** Roblox legt das Ohr selbst an die Kamera. Ein eigener `AudioListener` dazu macht alles doppelt. Schritte, Sprung und Landung spielt Roblox von allein.
 - **Aussehen und Spielregeln sind getrennt:** Der Server baut nur einfache Teile. `Scenery` verziert sie beim Spieler nach ihrem Namen. Ein neues Teil mit bekanntem Namen, etwa `Mauer`, bekommt das Aussehen von allein.
+- **Materialien** hängen alle an `SmoothPlastic`. So bleiben Reibung und Schrittgeräusche gleich. Die Farbkarten sind fast weiß, die Farbe kommt weiter vom Teil.
+- **`ShadowSoftness` wirkt nur** bei `LightingStyle = Realistic`.
+- **Keine `Atmosphere` mehr:** Sie verdeckte das gemalte Wolkenmeer unter dem Horizont. Stattdessen gibt es einfachen Nebel.
+- **Die Sonne ist in den Himmel gemalt.** `ClockTime` 15.6 und Breitengrad 25 nur zusammen mit neuen Himmelsbildern ändern.
+- **Roblox kann keine echten Wasserspiegel und kein Leuchten durch Blätter.** Beides ist nachgemacht: Das Spiegelbild ist eine Kopie, die kopfüber unter dem Wasser steht. Laub wechselt vor der Sonne zu heller leuchtenden Materialien (`Laub1` bis `Laub4`).
+- **Frisch hochgeladene Bilder** melden beim Start manchmal „No asset content representation found". Beim Nachprüfen waren sie trotzdem geladen. Nach dem Veröffentlichen einmal kontrollieren.
+- **Schatten in Fotos:** Springt die Kamera für ein Bildschirmfoto, fehlen sie kurz. Erst ein paar Sekunden warten.
+- **Skripte exportieren:** Eine Ausgabe des Studio-Werkzeugs endet bei 100.000 Zeichen. Also in Teilen holen und Bytezahlen vergleichen.
 - **Testfenster im Hintergrund** liefen nur mit 15 Bildern pro Sekunde, vermutlich bremst Studio sie. Bildrate nur im aktiven Fenster messen.
 - **Maustempo:** `Vector2Scale` am `MouseBinding` zu ändern wirkt nicht. Gemessen mit Tims Maus: immer 0,5 Grad je Pixel, egal welcher Wert. Darum bremst `Camera` die fertige Drehung (`slowDown`). Simulierte Mausbewegung liefert keine Pixel, das Tempo muss also Tim prüfen.
 - **Höchstens 1024 Bytes Attribute je Objekt.** Sonst kommt „Attribute total payload exceeds 1024 bytes". Für neue Waffen also auf den Platz achten.

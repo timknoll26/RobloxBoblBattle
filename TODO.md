@@ -1,6 +1,6 @@
 # ToDo: Vom Prototyp zum Spiel
 
-Stand: 23.12.2026. **Paket 1 bis 3 sind gebaut und warten auf Tims Test.** Mit Paket 4 geht es erst nach seinem Okay los.
+Stand: 27.12.2026. **Paket 1 bis 3 und das Look-Paket sind gebaut und warten auf Tims Test.** Mit Paket 4 geht es erst nach seinem Okay los.
 
 Fertige Schritte und Testergebnisse stehen in `ERLEDIGT.md`. Wo diese Datei dem `SPIELPLAN.md` widerspricht, gilt diese Datei.
 
@@ -73,6 +73,26 @@ Claudes Vorschlag steht jeweils dahinter. Ohne andere Antwort wird er gebaut.
 
 **Testergebnis:** Zwei automatische Spieler, 100 ms Verzögerung, ein ganzes Match mit verkürzten Zeiten: Start, Verlängerung, Wegbrechen und Treppchen liefen ohne neue Fehler. Die Verzierung wird mit rot, schrumpft, fällt und ist nach dem Zurücksetzen wieder da. Die Rutschhaltung der Gegner stimmt. **Nicht geprüft:** das Treppchen im neuen Aussehen und fünf bis acht Spieler.
 
+## Look-Paket (Tim, 27.12.2026, gebaut)
+
+- [x] **Procedural Noise:** Texturen, Wolken und die Verteilung von Halmen und Blumen sind aus Rauschen berechnet.
+- [x] **Normal Maps und Roughness:** Gras, Stein, Holz, Erde, Laub und Wasser haben Tiefe und eigenen Glanz.
+- [x] **Ambient Occlusion:** Ritzen sind in den Texturen dunkler, unter Kisten und Mauern liegt ein weicher Schatten.
+- [x] **HDRI Sky:** eigener Himmel mit Wolkenmeer, passend zur Sonne. Intern mit hohem Farbumfang gerechnet, Roblox speichert nur normale Bilder.
+- [x] **Soft Shadows:** Schatten werden mit dem Abstand weicher.
+- [x] **Planar Reflection:** Teich an der Lobby und Wasser um das Treppchen, beide spiegeln auch Figuren.
+- [x] **Subsurface Scattering (nachgemacht):** Laub, Blüten und Stoff leuchten vor der Sonne.
+- [x] **Particles:** Pollen, Blätter, Gischt, Staub beim Laufen und Landen, Funken beim Einschlag.
+- [x] **Volumetric Light:** Lichtstrahlen unter Bäumen und über der Arena, dazu Sonnenstrahlen.
+- [x] **Motion Blur:** nur bei schnellen Drehungen und beim Hochfliegen, nie beim Spannen.
+- [x] **Color Grade:** eigene Farbstimmung für Kampf, Verlängerung, Siegerehrung und Ausgeschiedene.
+- [ ] Staub und Funken im echten Spiel ansehen.
+- [ ] Bildrate im großen Fenster und auf einem schwachen PC messen.
+
+Stärken und Schalter stehen in `Config.Look`, zum Beispiel `MotionBlur.On`.
+
+**Testergebnis:** Zwei automatische Spieler, verkürzte Zeiten, ohne Verzögerung, jeweils eine ganze Runde mit Verlängerung und Siegerehrung: keine Skriptfehler. Verzierung, Strahlen und Bodenschatten brechen mit weg und kommen wieder. Farbstimmung und Unschärfe schalten richtig um. Bei zu wenig Bildern pro Sekunde gehen Teilchen, Strahlen und Spiegelbilder von allein aus. Auf Tims PC 60 Bilder pro Sekunde bei höchster Grafikstufe, aber nur in einem kleinen Fenster (932 × 345).
+
 ## Paket 4: Der erste Eindruck
 
 - [ ] Hauptmenü mit „Spielen", „Aussehen", „Einstellungen". Man ist mit einem Klick im Spiel.
@@ -124,6 +144,7 @@ Regel: **Alles Freigespielte ändert nur das Aussehen.** Neue Spieler haben dies
 
 ## Das kann Tim jetzt schon testen
 
+- [ ] Gefällt das neue Licht mit Texturen und Himmel? Ist die Unschärfe beim Drehen angenehm oder störend?
 - [ ] Gefällt der neue Stil, und sieht man Gegner vor den bunten Inseln schnell genug?
 - [ ] Klingen die Töne gut, und ist etwas zu laut oder zu leise? Alle Werte stehen in `Config.Sounds` und `Config.Music`.
 - [ ] Ist das Wippen und Federn der Kamera angenehm oder zu viel?

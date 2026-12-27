@@ -117,6 +117,8 @@ local function build()
 	disc("Boden", HOME, 24, 4, GRASS)
 	disc("Erde", HOME - Vector3.yAxis * 4, 19, 4, EARTH)
 	disc("Spitze", HOME - Vector3.yAxis * 8, 12, 4, EARTH)
+	-- Unsichtbarer Boden im Teich, knapp unter dem Wasser. Wie der Teich aussieht, macht Scenery.
+	disc("Teichboden", Config.Lobby.Pond - Vector3.yAxis * 0.45, Config.Lobby.PondRadius, 1, STONE).Transparency = 1
 
 	target(Vector3.new(-16, 5, -45))
 	target(Vector3.new(6, 8, -60))

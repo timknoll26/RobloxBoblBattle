@@ -37,6 +37,8 @@ return {
 	Lobby = {
 		Position = Vector3.new(0, 0, -600),
 		FinishRadius = 6,
+		Pond = Vector3.new(-39, 0, -604), -- Teich mit Spiegelbild, haengt am Rand der Lobby
+		PondRadius = 17, -- mit Ufer
 	},
 
 	Podium = {
@@ -142,7 +144,30 @@ return {
 	},
 
 	Look = {
-		MinFrames = 45, -- weniger Bilder pro Sekunde: Halme, Blumen, Wurzeln und Blaetter ausblenden
+		MinFrames = 45, -- weniger Bilder pro Sekunde: Halme, Blumen, Wurzeln, Teilchen, Strahlen und Spiegelbilder ausblenden
+		LightThrough = 0.9, -- wie stark Laub und Blueten vor der Sonne aufleuchten
+		LightShafts = 0.16, -- Lichtstrahlen unter den Baeumen; 0 heisst aus
+		MotionBlur = { -- Unschaerfe bei schnellen Drehungen, nie beim Zielen
+			On = true,
+			From = 200, -- ab so viel Grad pro Sekunde
+			Full = 900, -- ab hier volle Unschaerfe
+			Size = 9,
+			FlySize = 3, -- beim Hochfliegen vom Sprungfeld
+		},
+		MoodTime = 1.5, -- so lange dauert der Wechsel der Farbstimmung
+		Moods = { -- Farbstimmung (color grading) je nach Lage
+			Normal = { Tint = Color3.fromRGB(255, 250, 242), Contrast = 0.08, Saturation = 0.12, Brightness = 0 },
+			Verlaengerung = { Tint = Color3.fromRGB(255, 226, 205), Contrast = 0.16, Saturation = 0.08, Brightness = -0.01 },
+			Siegerehrung = { Tint = Color3.fromRGB(255, 240, 214), Contrast = 0.1, Saturation = 0.2, Brightness = 0.02 },
+			Raus = { Tint = Color3.fromRGB(232, 240, 255), Contrast = 0.04, Saturation = -0.25, Brightness = 0 },
+		},
+		Images = { -- berechnet mit ServerStorage.Texturen
+			Punkt = "rbxassetid://101980762392130",
+			Dunst = "rbxassetid://136526024972891",
+			Blatt = "rbxassetid://140091479191254",
+			Strahl = "rbxassetid://77326286922030",
+			Schatten = "rbxassetid://84836761026875",
+		},
 	},
 
 	Feel = {

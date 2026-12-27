@@ -153,9 +153,10 @@ local function showPodium(camera: Camera, character: Model?)
 	UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 	UserInputService.MouseIconEnabled = true
 	camera.CameraType = Enum.CameraType.Scriptable
-	camera.FieldOfView = 50
+	camera.FieldOfView = 46
 	local podium = Config.Podium.Position
-	camera.CFrame = CFrame.lookAt(podium + Vector3.new(0, 9, -26), podium + Vector3.new(0, 5.5, 0))
+	-- So tief, dass man die Sieger auch im Wasser gespiegelt sieht
+	camera.CFrame = CFrame.lookAt(podium + Vector3.new(0, 7, -31), podium + Vector3.new(0, 1.5, 0))
 	if character then
 		for _, part in character:GetDescendants() do
 			if part:IsA("BasePart") then
